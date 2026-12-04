@@ -10,10 +10,10 @@ Le narrateur revient de 2046 et ses souvenirs s'effacent. Son musée aussi : sep
 |---|---|
 | Poids de la page et de la session toujours visibles | Barre fixe en bas des 7 pages |
 | Page ≤ 2/3 de la précédente, ou ≤ seuil | Les 6 changements de page respectent les 2/3, sans jamais s'appuyer sur le seuil. Vérifié à l'écran (✓ ou ✗) et par `npm run verify` |
-| Seuil choisi | **3,6 Ko**, le poids maximal de la dernière page. Toutes les autres sont au-dessus |
+| Seuil choisi | **4 Ko**, le poids maximal de la dernière page. Toutes les autres sont au-dessus |
 | Première page non gonflée | Une illustration et une vignette par œuvre, toutes affichées. Aucun remplissage, et une 3D calculée plutôt que téléchargée |
 
-**Pourquoi 3,6 Ko ?** C'est le poids d'une page qui garde tout le nécessaire : le texte, la mise en page, l'accessibilité et le suivi du poids. Les pages précédentes restent au-dessus, donc chacune doit vraiment maigrir d'un tiers.
+**Pourquoi 4 Ko ?** C'est le poids d'une page qui garde tout le nécessaire : le texte, la mise en page, l'accessibilité, le suivi du poids et un champ où le visiteur écrit sa propre réussite. Son idée est pesée en octets et reste sur son appareil (`localStorage`). Les pages précédentes restent au-dessus, donc chacune doit vraiment maigrir d'un tiers.
 
 ## La 3D, sans bibliothèque
 
@@ -49,7 +49,7 @@ En production, n'importe quel hébergement statique **qui active gzip ou Brotli*
 | `salle-3.html` | **14,3 Ko** | 64,3 % | 15,7 Ko | 65,9 % | 28,5 Ko |
 | `salle-4.html` | **9,0 Ko** | 62,8 % | 10,2 Ko | 64,8 % | 17,1 Ko |
 | `salle-5.html` | **5,8 Ko** | 65,3 % | 6,6 Ko | 65,5 % | 13,7 Ko |
-| `salle-finale.html` | **3,5 Ko** | 59,1 % | 4,1 Ko | 61,0 % | 7,2 Ko |
+| `salle-finale.html` | **3,8 Ko** | 65,3 % | 4,4 Ko | 66,4 % | 8,0 Ko |
 <!-- /poids -->
 
 ## Méthode de comptage

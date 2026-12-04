@@ -1,6 +1,6 @@
 // Poids de la page et de la session, expliqué dans README.md
 (() => {
-  const SEUIL = 3600;
+  const SEUIL = 4000;
   const id = nom => document.getElementById(nom);
   const { salle, poids } = document.documentElement.dataset;
   const ko = (o, a) => (a ? '≈ ' : '') + (o / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' Ko';

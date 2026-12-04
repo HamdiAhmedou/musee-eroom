@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-salle="6" data-poids="3455">
+<html lang="fr" data-salle="6" data-poids="3816">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -12,6 +12,7 @@
     h1 { font-size: 6rem; color: var(--sarcelle); }
     .nav { padding-right: 1.4rem; }
     main button { margin: 1.5rem 0; }
+    input { width: 100%; margin: 1rem 0 .5rem; padding: 1.5rem 1rem; border: 2px dashed var(--sarcelle); border-radius: 1.25rem; background: var(--verre); color: inherit; font: inherit; }
   </style>
   <script src="js/weight.js" defer></script>
 </head>
@@ -23,14 +24,25 @@
   <main id="contenu" tabindex="-1">
     <div>
       <h1>2046</h1>
-      <p>Cette salle était vide. Elle vous attendait. Qu’allez-vous y mettre ?</p>
+      <p><label for="idee">Cette salle était vide. Elle vous attendait. Qu’allez-vous y mettre ?</label></p>
+      <input id="idee" maxlength="90" autocomplete="off" placeholder="Votre réussite pour 2046">
+      <p id="octets"></p>
       <button type="button" onclick="neuf.click()">Commencer une nouvelle visite</button>
     </div>
     <section class="bilan" id="bilan" aria-label="Bilan de la visite"></section>
   </main>
   <aside class="barre" aria-label="Poids de la visite">
     <button type="button" onclick="history.back()">Retour</button>
-    <p id="poids" role="status"><noscript>Sans JavaScript, le poids n’est pas mesuré. Seuil : 3,6 Ko</noscript></p>
+    <p id="poids" role="status"><noscript>Sans JavaScript, le poids n’est pas mesuré. Seuil : 4 Ko</noscript></p>
   </aside>
+  <script>
+    // L'idée reste sur l'appareil du visiteur
+    const pese = () => octets.textContent = idee.value
+      ? `Votre idée pèse ${new Blob([idee.value]).size} octets. Elle reste sur votre appareil.`
+      : 'Tout le musée pèse moins qu’une photo de téléphone.';
+    try { idee.value = localStorage.idee || ''; } catch {}
+    idee.oninput = () => { pese(); try { localStorage.idee = idee.value; } catch {} };
+    pese();
+  </script>
 </body>
 </html>

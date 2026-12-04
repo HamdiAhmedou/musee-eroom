@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 
-const SEUIL = 3600; // 1 Ko = 1000 octets
+const SEUIL = 4000; // 1 Ko = 1000 octets
 const PAGES = ['index', 'salle-1', 'salle-2', 'salle-3', 'salle-4', 'salle-5', 'salle-finale'].map(p => p + '.html');
 const racine = new URL('../', import.meta.url), erreurs = [];
 const lire = f => readFileSync(new URL(f, racine));
