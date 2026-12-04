@@ -19,12 +19,15 @@ h2 { margin: 0; font-size: 1.375rem; font-weight: 700; line-height: 1.2; letter-
   .carte:hover, .porte:hover { translate: 0 -.25rem; }
   .porte:hover svg { translate: .4rem; }
 }
-#salles { position: static; overflow: visible; width: auto; border: 0; background: none; }
-#salles [href]:not([aria-current]):hover { background: var(--teinte); }
+#salles { display: flex; gap: .15rem; margin: 0; padding: 0; color: var(--doux); list-style: none; }
+#salles li > * { display: block; padding: .6rem .85rem; border-radius: 2rem; text-decoration: none; }
+#salles [aria-current] { background: var(--encre); color: #fff; font-weight: 600; }
+#salles a:not([aria-current])[href]:hover { background: var(--teinte); }
 #salles a:not([href]) { text-decoration: line-through #45605e80; }
-#menu { display: none; }
+/* Écran étroit : les salles défilent sous le titre, toujours visibles */
 @media (max-width: 1000px) {
-  #menu { display: block; }
-  #salles { display: none; position: fixed; inset: 4.75rem 1rem auto; padding: .75rem; border-radius: 1.5rem; background: #fff; box-shadow: var(--ombre); }
-  #salles:popover-open { display: grid; }
+  body { padding-top: 8rem; }
+  .nav { flex-direction: column; align-items: stretch; gap: .2rem; padding: .7rem .5rem .4rem; border-radius: 1.5rem; }
+  .logo { padding-left: .85rem; }
+  #salles { position: relative; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
 }

@@ -25,9 +25,6 @@ button { border: 0; border-radius: 2rem; padding: .6rem 1.1rem; background: var(
   padding: .45rem .5rem .45rem 1.4rem; border-radius: 2rem; font-size: .875rem; line-height: 1.2;
 }
 .logo { font-size: 1rem; font-weight: 700; text-decoration: none; }
-#salles { display: flex; gap: .15rem; margin: 0; padding: 0; color: var(--doux); list-style: none; }
-#salles li > * { display: block; padding: .6rem .85rem; border-radius: 2rem; text-decoration: none; }
-#salles [aria-current] { background: var(--encre); color: #fff; font-weight: 600; }
 .barre { inset: auto 0 .9rem; width: fit-content; max-width: calc(100% - 2rem); min-height: 3.1rem; margin: auto; }
 #poids { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 #poids small { font-size: inherit; font-weight: 400; color: var(--doux); }

@@ -3,9 +3,8 @@
   const SEUIL = 3600;
   const id = nom => document.getElementById(nom);
   const { salle, poids } = document.documentElement.dataset;
-  const ko = (o, a) => (a ? '≈ ' : '') + (o / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' Ko';
+  const ko = (o, a) => (a ? '≈ ' : '') + (o / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' Ko';
 
-  // Salle revue : pas de double comptage
   let visite = [];
   try { visite = JSON.parse(sessionStorage.musee || '[]'); } catch {}
   const retour = visite.some(p => p.n > salle);
@@ -26,13 +25,15 @@
   };
   affiche();
 
-  addEventListener('load', () => setTimeout(() => {
-    const fichiers = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')];
-    if (fichiers.some(f => !f.encodedBodySize)) return;
+  addEventListener('load', () => setTimeout(async () => {
+    let fichiers = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')];
+    // Taille inconnue (304) : relire le cache
+    if (fichiers.some(f => !f.encodedBodySize)) {
+      await Promise.all(fichiers.map(f => fetch(f.name, { cache: 'force-cache' }).then(f => f.text())));
+      fichiers = performance.getEntriesByType('resource').slice(-fichiers.length);
+    }
     const somme = taille => fichiers.reduce((s, f) => s + f[taille], 0);
-    page.b = somme('decodedBodySize');
-    page.o = somme('encodedBodySize');
-    page.a = 0;
+    Object.assign(page, { o: somme('encodedBodySize'), b: somme('decodedBodySize'), a: 0 });
     affiche();
   }));
 

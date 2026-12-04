@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-salle="3" data-poids="14116">
+<html lang="fr" data-salle="3" data-poids="14258">
 <head>
   <meta charset="utf-8">
   <script>
@@ -7,7 +7,10 @@
     try {
       const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1) || { n: 0 }, vue = n => v.some(s => s.n == n);
       if (p.n > 3 && !vue(3)) location.replace(p.u);
-      addEventListener('DOMContentLoaded', () => document.querySelectorAll('#salles a').forEach((a, n) => n != 3 && n < Math.max(3, p.n) && !vue(n) && a.removeAttribute('href')));
+      addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('#salles a').forEach((a, n) => n != 3 && n < Math.max(3, p.n) && !vue(n) && a.removeAttribute('href'));
+        salles.scrollLeft = salles.querySelector('[aria-current]').offsetLeft - 60;
+      });
     } catch {}
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -50,8 +53,7 @@
   <a class="evite" href="#contenu">Aller au contenu</a>
   <nav class="nav" aria-label="Salles du musée">
     <a class="logo" id="neuf" href="index.html" title="Nouvelle visite">Musée 2046</a>
-    <button id="menu" type="button" popovertarget="salles">Salles 4/7</button>
-    <ul id="salles" popover>
+    <ul id="salles">
       <li><a href="index.html">Hall</a></li>
       <li><a href="salle-1.html">Les preuves</a></li>
       <li><a href="salle-2.html">L’élan collectif</a></li>

@@ -43,20 +43,20 @@ En production, n'importe quel hébergement statique **qui active gzip ou Brotli*
 <!-- poids -->
 | Page | Poids affiché (gzip) | / précédente | Avec en-têtes HTTP (F12) | / précédente | Sans compression |
 |---|--:|--:|--:|--:|--:|
-| `index.html` | **61,9 Ko** | référence | 64,7 Ko | référence | 80,8 Ko |
-| `salle-1.html` | **37,7 Ko** | 61,0 % | 39,5 Ko | 61,2 % | 51,9 Ko |
-| `salle-2.html` | **22,0 Ko** | 58,4 % | 23,6 Ko | 59,8 % | 36,6 Ko |
-| `salle-3.html` | **14,1 Ko** | 64,1 % | 15,5 Ko | 65,7 % | 28,3 Ko |
-| `salle-4.html` | **8,8 Ko** | 62,4 % | 10,0 Ko | 64,5 % | 16,9 Ko |
-| `salle-5.html` | **5,7 Ko** | 64,8 % | 6,5 Ko | 65,0 % | 13,5 Ko |
-| `salle-finale.html` | **3,4 Ko** | 60,2 % | 4,0 Ko | 62,0 % | 7,3 Ko |
+| `index.html` | **62,0 Ko** | référence | 64,8 Ko | référence | 81,1 Ko |
+| `salle-1.html` | **37,9 Ko** | 61,1 % | 39,7 Ko | 61,2 % | 52,1 Ko |
+| `salle-2.html` | **22,2 Ko** | 58,5 % | 23,8 Ko | 59,9 % | 36,8 Ko |
+| `salle-3.html` | **14,3 Ko** | 64,3 % | 15,7 Ko | 65,9 % | 28,5 Ko |
+| `salle-4.html` | **9,0 Ko** | 62,8 % | 10,2 Ko | 64,8 % | 17,1 Ko |
+| `salle-5.html` | **5,8 Ko** | 65,3 % | 6,6 Ko | 65,5 % | 13,7 Ko |
+| `salle-finale.html` | **3,5 Ko** | 59,1 % | 4,1 Ko | 61,0 % | 7,2 Ko |
 <!-- /poids -->
 
 ## Méthode de comptage
 
 - **Dans le navigateur.** `js/weight.js` additionne `encodedBodySize` pour la page et toutes ses ressources, avec la Performance API. C'est la taille compressée des fichiers, sans les en-têtes HTTP.
 - **Carte de bilan.** Présente sur chaque page, elle se remplit au fil de la visite. Le hall n'a qu'une taille, la référence fixe : son poids envoyé. Pour les autres salles, « Taille normale » est la page complète sans compression (`decodedBodySize`). « Taille réduite » est ce qui est réellement envoyé, après gzip (`encodedBodySize`) : la règle porte sur elle.
-- **Cache.** Un fichier en cache compte comme s'il venait d'être téléchargé. Le cache ne peut donc pas faire baisser les chiffres. Si le serveur répond « inchangé » (304), le navigateur ne donne plus la taille : la dernière mesure est gardée.
+- **Cache.** Un fichier en cache compte comme s'il venait d'être téléchargé. Le cache ne peut donc pas faire baisser les chiffres. Si le serveur répond « inchangé » (304), le navigateur ne donne plus la taille : le script relit alors les fichiers dans le cache pour la retrouver.
 - **Rechargement et retour.** La page garde sa propre ligne dans `sessionStorage` : elle n'est pas comptée deux fois. Si le cache est désactivé, comme avec `npm start` ou « Disable cache » dans F12, ces fichiers sont retéléchargés sans être ajoutés à la session.
 - **Page quittée trop tôt.** Son poids publié (attribut `data-poids`) est utilisé et précédé de « ≈ ».
 - **Script.** `scripts/verify.mjs` refait le calcul depuis les fichiers compressés. La règle est exigée avec gzip, puis avec les en-têtes HTTP, puis avec le Brotli rapide de Vercel, plus lourd. Il vérifie que la dernière page arrive au seuil sur Vercel (au dixième de Ko près, sans le dépasser) et que les autres restent au-dessus. Il refuse aussi les ressources externes, le chargement différé et l'ouverture d'une salle sautée.
