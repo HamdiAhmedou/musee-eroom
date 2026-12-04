@@ -43,13 +43,13 @@ En production, n'importe quel hébergement statique **qui active gzip ou Brotli*
 <!-- poids -->
 | Page | Poids affiché (gzip) | / précédente | Avec en-têtes HTTP (F12) | / précédente | Sans compression |
 |---|--:|--:|--:|--:|--:|
-| `index.html` | **62,0 Ko** | référence | 64,8 Ko | référence | 81,1 Ko |
-| `salle-1.html` | **37,9 Ko** | 61,1 % | 39,7 Ko | 61,2 % | 52,1 Ko |
-| `salle-2.html` | **22,2 Ko** | 58,5 % | 23,8 Ko | 59,9 % | 36,8 Ko |
-| `salle-3.html` | **14,3 Ko** | 64,3 % | 15,7 Ko | 65,9 % | 28,5 Ko |
-| `salle-4.html` | **9,0 Ko** | 62,8 % | 10,2 Ko | 64,8 % | 17,1 Ko |
-| `salle-5.html` | **5,8 Ko** | 65,3 % | 6,6 Ko | 65,5 % | 13,7 Ko |
-| `salle-finale.html` | **3,8 Ko** | 65,3 % | 4,4 Ko | 66,4 % | 8,0 Ko |
+| `index.html` | **62,0 Ko** | référence | 64,8 Ko | référence | 81,2 Ko |
+| `salle-1.html` | **37,9 Ko** | 61,1 % | 39,7 Ko | 61,2 % | 52,2 Ko |
+| `salle-2.html` | **22,2 Ko** | 58,5 % | 23,8 Ko | 59,9 % | 36,9 Ko |
+| `salle-3.html` | **14,3 Ko** | 64,3 % | 15,7 Ko | 65,9 % | 28,6 Ko |
+| `salle-4.html` | **9,0 Ko** | 62,8 % | 10,2 Ko | 64,9 % | 17,2 Ko |
+| `salle-5.html` | **5,9 Ko** | 65,4 % | 6,7 Ko | 65,5 % | 13,8 Ko |
+| `salle-finale.html` | **3,8 Ko** | 65,4 % | 4,4 Ko | 66,5 % | 8,1 Ko |
 <!-- /poids -->
 
 ## Méthode de comptage
@@ -57,7 +57,7 @@ En production, n'importe quel hébergement statique **qui active gzip ou Brotli*
 - **Dans le navigateur.** `js/weight.js` additionne `encodedBodySize` pour la page et toutes ses ressources, avec la Performance API. C'est la taille compressée des fichiers, sans les en-têtes HTTP.
 - **Carte de bilan.** Présente sur chaque page, elle se remplit au fil de la visite. Le hall n'a qu'une taille, la référence fixe : son poids envoyé. Pour les autres salles, « Taille normale » est la page complète sans compression (`decodedBodySize`). « Taille réduite » est ce qui est réellement envoyé, après gzip (`encodedBodySize`) : la règle porte sur elle.
 - **Cache.** Un fichier en cache compte comme s'il venait d'être téléchargé. Le cache ne peut donc pas faire baisser les chiffres. Si le serveur répond « inchangé » (304), le navigateur ne donne plus la taille : le script relit alors les fichiers dans le cache pour la retrouver.
-- **Rechargement et retour.** La page garde sa propre ligne dans `sessionStorage` : elle n'est pas comptée deux fois. Si le cache est désactivé, comme avec `npm start` ou « Disable cache » dans F12, ces fichiers sont retéléchargés sans être ajoutés à la session.
+- **Rechargement et retour.** Chaque page a une seule ligne dans `sessionStorage` : le rechargement de la salle en cours n'est pas compté deux fois. Pour une salle revue, seuls les octets retéléchargés s'ajoutent à la session.
 - **Page quittée trop tôt.** Son poids publié (attribut `data-poids`) est utilisé et précédé de « ≈ ».
 - **Script.** `scripts/verify.mjs` refait le calcul depuis les fichiers compressés. La règle est exigée avec gzip, puis avec les en-têtes HTTP, puis avec le Brotli rapide de Vercel, plus lourd. Il vérifie que la dernière page arrive au seuil sur Vercel (au dixième de Ko près, sans le dépasser) et que les autres restent au-dessus. Il refuse aussi les ressources externes, le chargement différé et l'ouverture d'une salle sautée.
 
@@ -69,8 +69,8 @@ Après une modification, `node scripts/verify.mjs --ecrire` met à jour les poid
 
 On avance vers des salles toujours plus légères. On peut aussi revoir une salle déjà visitée, avec le bouton « Retour », la barre de navigation ou le bouton Précédent du navigateur :
 
-- la barre affiche « Déjà comptée » (le hall reste « Référence » : la règle ne s'applique pas à la première page), et la salle garde sa ligne : la session n'augmente pas. En production, ses fichiers viennent normalement du cache ;
-- la règle des 2/3 porte sur la première visite de chaque salle ;
+- la barre affiche les octets vraiment retéléchargés. Les fichiers sortent du cache, donc c'est 0 Ko, sous le seuil : « ✓ En cache ». La règle reste vraie à chaque changement de page ;
+- si le cache est désactivé, tout est retéléchargé : la barre l'affiche, l'ajoute à la session et indique « ✗ Hors cache » au-dessus du seuil. Le hall garde la mention « Référence » ;
 - une salle sautée est barrée. Elle est plus lourde que la salle la plus avancée, donc même son adresse renvoie vers celle-ci.
 
 Le bouton « Nouvelle visite », présent sur chaque page, ou le logo « Musée 2046 » vide la session et revient au hall, qui redevient la référence.

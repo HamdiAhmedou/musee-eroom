@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 
 const racine = new URL('../', import.meta.url), brut = process.argv.includes('--brut'), port = process.env.PORT || 8046;
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp' };
@@ -18,6 +19,9 @@ createServer(async (req, res) => {
       corps = gzipSync(corps);
       entetes['Content-Encoding'] = 'gzip';
     }
+    // Fichier inchangé : réponse 304, sans contenu, comme en ligne
+    entetes.ETag = `"${createHash('sha1').update(corps).digest('base64url')}"`;
+    if (req.headers['if-none-match'] === entetes.ETag) return res.writeHead(304, { ETag: entetes.ETag, 'Cache-Control': 'no-cache' }).end();
     res.writeHead(200, { ...entetes, 'Content-Length': corps.length }).end(corps);
   } catch {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Page introuvable');
