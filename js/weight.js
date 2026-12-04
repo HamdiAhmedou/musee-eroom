@@ -1,7 +1,6 @@
-// Poids de la page et de la session
-// n: salle, t: titre, u: adresse, o: octets, b: sans compression, a: pas encore mesuré
+// Poids de la page et de la session, expliqué dans README.md
 (() => {
-  const SEUIL = 3600; // octets, le poids de la dernière salle
+  const SEUIL = 3600;
   const id = nom => document.getElementById(nom);
   const { salle, poids } = document.documentElement.dataset;
   const ko = (o, a) => (a ? '≈ ' : '') + (o / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' Ko';
@@ -13,7 +12,6 @@
   let page = visite.find(p => p.n == salle);
   if (!page) visite.push(page = { n: +salle, t: document.title.split(' · ')[0], u: location.pathname, o: +poids, a: 1 });
 
-  // Règle : au plus 2/3 de la page précédente, ou le seuil
   const verdict = (p, avant) => avant
     ? (p.o * 3 <= avant.o * 2 || p.o <= SEUIL ? '✓' : '✗') + ` −${Math.round(100 - p.o / avant.o * 100)} %`
     : 'Référence';
@@ -28,10 +26,9 @@
   };
   affiche();
 
-  // encodedBodySize : taille compressée, identique depuis le réseau ou le cache
   addEventListener('load', () => setTimeout(() => {
     const fichiers = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')];
-    if (fichiers.some(f => !f.encodedBodySize)) return; // file:// ou réponse 304 : taille inconnue
+    if (fichiers.some(f => !f.encodedBodySize)) return;
     const somme = taille => fichiers.reduce((s, f) => s + f[taille], 0);
     page.b = somme('decodedBodySize');
     page.o = somme('encodedBodySize');
@@ -39,7 +36,6 @@
     affiche();
   }));
 
-  // Retour arrière : page à actualiser
   addEventListener('pageshow', e => e.persisted && location.reload());
   id('neuf').addEventListener('click', e => {
     e.preventDefault();

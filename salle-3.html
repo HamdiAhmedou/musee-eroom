@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr" data-salle="3" data-poids="14379">
+<html lang="fr" data-salle="3" data-poids="14116">
 <head>
   <meta charset="utf-8">
   <script>
-    // Salle sautée : elle reste fermée
+    // Salle sautée, donc plus lourde : elle reste fermée et barrée
     try {
-      const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1);
-      if (p && p.n > 3 && !v.some(s => s.n == 3)) location.replace(p.u);
+      const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1) || { n: 0 }, vue = n => v.some(s => s.n == n);
+      if (p.n > 3 && !vue(3)) location.replace(p.u);
+      addEventListener('DOMContentLoaded', () => document.querySelectorAll('#salles a').forEach((a, n) => n != 3 && n < Math.max(3, p.n) && !vue(n) && a.removeAttribute('href')));
     } catch {}
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -17,7 +18,6 @@
   <link rel="stylesheet" href="css/salles.css">
   <link rel="stylesheet" href="css/oeuvres.css">
   <script src="js/weight.js" defer></script>
-  <script src="js/portes.js" defer></script>
   <script id="relief" type="x-shader/x-fragment">
   vec3 q(vec3 p) { p.y -= .12; p.xz *= rot(V.x); return p; }
   vec2 toile(vec3 p) { // distance, numéro de pan

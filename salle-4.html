@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr" data-salle="4" data-poids="9080">
+<html lang="fr" data-salle="4" data-poids="8812">
 <head>
   <meta charset="utf-8">
   <script>
-    // Salle sautée : elle reste fermée
+    // Salle sautée, donc plus lourde : elle reste fermée et barrée
     try {
-      const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1);
-      if (p && p.n > 4 && !v.some(s => s.n == 4)) location.replace(p.u);
+      const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1) || { n: 0 }, vue = n => v.some(s => s.n == n);
+      if (p.n > 4 && !vue(4)) location.replace(p.u);
+      addEventListener('DOMContentLoaded', () => document.querySelectorAll('#salles a').forEach((a, n) => n != 4 && n < Math.max(4, p.n) && !vue(n) && a.removeAttribute('href')));
     } catch {}
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -17,7 +18,6 @@
   <link rel="stylesheet" href="css/salles.css">
   <link rel="stylesheet" href="css/oeuvres.css">
   <script src="js/weight.js" defer></script>
-  <script src="js/portes.js" defer></script>
 </head>
 <body>
   <a class="evite" href="#contenu">Aller au contenu</a>

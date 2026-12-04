@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr" data-salle="1" data-poids="38000">
+<html lang="fr" data-salle="1" data-poids="37737">
 <head>
   <meta charset="utf-8">
   <script>
-    // Salle sautée : elle reste fermée
+    // Salle sautée, donc plus lourde : elle reste fermée et barrée
     try {
-      const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1);
-      if (p && p.n > 1 && !v.some(s => s.n == 1)) location.replace(p.u);
+      const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1) || { n: 0 }, vue = n => v.some(s => s.n == n);
+      if (p.n > 1 && !vue(1)) location.replace(p.u);
+      addEventListener('DOMContentLoaded', () => document.querySelectorAll('#salles a').forEach((a, n) => n != 1 && n < Math.max(1, p.n) && !vue(n) && a.removeAttribute('href')));
     } catch {}
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -17,7 +18,6 @@
   <link rel="stylesheet" href="css/salles.css">
   <link rel="stylesheet" href="css/oeuvres.css">
   <script src="js/weight.js" defer></script>
-  <script src="js/portes.js" defer></script>
   <script id="relief" type="x-shader/x-fragment">
   vec2 carte(vec3 p) {
     vec2 r = vec2(cyl(p - vec3(0, .15, 0), 1., .15, .03), 5);

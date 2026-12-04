@@ -2,7 +2,7 @@
 // Usage : node scripts/verify.mjs            contrôle seul, code de sortie 1 en cas d'échec
 //         node scripts/verify.mjs --ecrire   met d'abord à jour data-poids et le tableau du README
 import { readFileSync, writeFileSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 
 const SEUIL = 3600; // 1 Ko = 1000 octets
 const PAGES = ['index', 'salle-1', 'salle-2', 'salle-3', 'salle-4', 'salle-5', 'salle-finale'].map(p => p + '.html');
@@ -23,6 +23,11 @@ const peser = (page, gzip = true) => [page, ...ressources(page)].reduce((s, f) =
 const ENTETES = 200; // en-têtes HTTP par fichier, mesurés dans l'onglet Réseau du navigateur
 const transfere = page => peser(page) + ENTETES * (1 + ressources(page).length);
 
+// Vercel : Brotli rapide (niveau 3), et petits fichiers envoyés sans compression. Le cas le plus lourd.
+const brotli = f => f.endsWith('.webp') || lire(f).length < 1024 ? lire(f).length
+  : brotliCompressSync(lire(f), { params: { [constants.BROTLI_PARAM_QUALITY]: 3 } }).length;
+const vercel = page => [page, ...ressources(page)].reduce((s, f) => s + brotli(f), 0);
+
 const ko = o => (o / 1000).toFixed(1).replace('.', ',') + ' Ko';
 const part = (chaine, i) => i ? (chaine[i] / chaine[i - 1] * 100).toFixed(1).replace('.', ',') + ' %' : 'référence';
 
@@ -42,14 +47,15 @@ if (process.argv.includes('--ecrire')) {
 }
 
 // 1. La chaîne des poids, sans puis avec les en-têtes HTTP
-const [poids, reseau] = [PAGES.map(p => peser(p)), PAGES.map(transfere)];
+const [poids, reseau, enLigne] = [PAGES.map(p => peser(p)), PAGES.map(transfere), PAGES.map(vercel)];
 PAGES.forEach((page, i) => {
   const derniere = i === PAGES.length - 1, baisse = c => !i || c[i] * 3 <= c[i - 1] * 2;
-  const seuil = derniere ? poids[i] <= SEUIL && ko(poids[i]) === ko(SEUIL) : poids[i] > SEUIL;
-  const ok = baisse(poids) && baisse(reseau) && seuil;
-  console.log(`${ok ? '✓' : '✗'} ${page.padEnd(18)} ${ko(poids[i]).padStart(8)} ${part(poids, i).padStart(10)}   | avec en-têtes ${ko(reseau[i]).padStart(8)} ${part(reseau, i).padStart(10)}`);
+  const seuil = derniere ? poids[i] <= SEUIL && enLigne[i] <= SEUIL && ko(enLigne[i]) === ko(SEUIL) : poids[i] > SEUIL;
+  const ok = baisse(poids) && baisse(reseau) && baisse(enLigne) && seuil;
+  console.log(`${ok ? '✓' : '✗'} ${page.padEnd(18)} ${ko(poids[i]).padStart(8)} ${part(poids, i).padStart(10)}   | avec en-têtes ${ko(reseau[i]).padStart(8)} ${part(reseau, i).padStart(10)}   | Vercel ${ko(enLigne[i]).padStart(8)} ${part(enLigne, i).padStart(10)}`);
   exige(baisse(poids), `${page} : ne baisse pas d'un tiers`);
   exige(baisse(reseau), `${page} : ne baisse pas d'un tiers avec les en-têtes HTTP`);
+  exige(baisse(enLigne), `${page} : ne baisse pas d'un tiers sur Vercel`);
   exige(seuil, `${page} : n'est pas du bon côté du seuil (${poids[i]} octets)`);
 });
 
@@ -59,7 +65,7 @@ PAGES.forEach((page, i) => {
   exige(!/loading="lazy"/.test(html), `${page} : loading="lazy" interdit`);
   exige(ressources(page).every(f => !/^(https?:)?\/\//.test(f)), `${page} : ressource externe`);
   // Retour permis vers une salle déjà comptée, jamais vers une salle sautée
-  exige(i === PAGES.length - 1 || html.includes(`!v.some(s => s.n == ${i})`), `${page} : une salle sautée peut être ouverte`);
+  exige(i === PAGES.length - 1 || html.includes(`if (p.n > ${i} && !vue(${i})) location.replace(p.u)`), `${page} : une salle sautée peut être ouverte`);
   exige(i === PAGES.length - 1 || liens.includes(PAGES[i + 1]), `${page} : pas de lien vers la salle suivante`);
   const publie = +html.match(/data-poids="(\d+)/)[1], reel = peser(page);
   exige(Math.abs(publie - reel) <= 5, `${page} : poids publié ${publie}, réel ${reel}. Lancer avec --ecrire`);

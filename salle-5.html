@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr" data-salle="5" data-poids="5979">
+<html lang="fr" data-salle="5" data-poids="5711">
 <head>
   <meta charset="utf-8">
   <script>
-    // Salle sautée : elle reste fermée
+    // Salle sautée, donc plus lourde : elle reste fermée et barrée
     try {
-      const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1);
-      if (p && p.n > 5 && !v.some(s => s.n == 5)) location.replace(p.u);
+      const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1) || { n: 0 }, vue = n => v.some(s => s.n == n);
+      if (p.n > 5 && !vue(5)) location.replace(p.u);
+      addEventListener('DOMContentLoaded', () => document.querySelectorAll('#salles a').forEach((a, n) => n != 5 && n < Math.max(5, p.n) && !vue(n) && a.removeAttribute('href')));
     } catch {}
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -20,7 +21,6 @@
     .scene svg { width: 100%; }
   </style>
   <script src="js/weight.js" defer></script>
-  <script src="js/portes.js" defer></script>
 </head>
 <body>
   <a class="evite" href="#contenu">Aller au contenu</a>

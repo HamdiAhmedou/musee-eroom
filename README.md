@@ -10,7 +10,7 @@ Le narrateur revient de 2046 et ses souvenirs s'effacent. Son musée aussi : sep
 |---|---|
 | Poids de la page et de la session toujours visibles | Barre fixe en bas des 7 pages |
 | Page ≤ 2/3 de la précédente, ou ≤ seuil | Les 6 changements de page respectent les 2/3, sans jamais s'appuyer sur le seuil. Vérifié à l'écran (✓ ou ✗) et par `npm run verify` |
-| Seuil choisi | **3,6 Ko**, le poids de la dernière page. Toutes les autres sont au-dessus |
+| Seuil choisi | **3,6 Ko**, le poids maximal de la dernière page. Toutes les autres sont au-dessus |
 | Première page non gonflée | Une illustration et une vignette par œuvre, toutes affichées. Aucun remplissage, et une 3D calculée plutôt que téléchargée |
 
 **Pourquoi 3,6 Ko ?** C'est le poids d'une page qui garde tout le nécessaire : le texte, la mise en page, l'accessibilité et le suivi du poids. Les pages précédentes restent au-dessus, donc chacune doit vraiment maigrir d'un tiers.
@@ -34,7 +34,7 @@ npm run mesure         # contre-mesure : télécharge tout avec curl et compte l
 npm run verify         # contrôle les poids, échoue si une règle est enfreinte
 ```
 
-En production, n'importe quel hébergement statique **qui active gzip ou Brotli** convient (GitHub Pages, Netlify, etc.). Il suffit de publier les fichiers `.html`, `css/`, `js/` et `img/`. `vercel.json` et `netlify.toml` règlent ces deux hébergeurs : rien à construire, dix minutes de cache. Avec Brotli, les poids affichés en ligne peuvent être un peu plus bas que dans le tableau ci-dessous.
+En production, n'importe quel hébergement statique **qui active gzip ou Brotli** convient (GitHub Pages, Netlify, etc.). Il suffit de publier les fichiers `.html`, `css/`, `js/` et `img/`. `vercel.json` et `netlify.toml` règlent ces deux hébergeurs : rien à construire, dix minutes de cache. Chaque hébergeur compresse à sa façon : les poids affichés en ligne diffèrent un peu du tableau ci-dessous.
 
 ## Poids mesurés
 
@@ -43,13 +43,13 @@ En production, n'importe quel hébergement statique **qui active gzip ou Brotli*
 <!-- poids -->
 | Page | Poids affiché (gzip) | / précédente | Avec en-têtes HTTP (F12) | / précédente | Sans compression |
 |---|--:|--:|--:|--:|--:|
-| `index.html` | **62,1 Ko** | référence | 65,1 Ko | référence | 81,3 Ko |
-| `salle-1.html` | **38,0 Ko** | 61,2 % | 40,0 Ko | 61,4 % | 52,3 Ko |
-| `salle-2.html` | **22,3 Ko** | 58,7 % | 24,1 Ko | 60,2 % | 37,0 Ko |
-| `salle-3.html` | **14,4 Ko** | 64,5 % | 16,0 Ko | 66,3 % | 28,8 Ko |
-| `salle-4.html` | **9,1 Ko** | 63,2 % | 10,5 Ko | 65,6 % | 17,3 Ko |
-| `salle-5.html` | **6,0 Ko** | 65,8 % | 7,0 Ko | 66,6 % | 13,9 Ko |
-| `salle-finale.html` | **3,6 Ko** | 60,2 % | 4,2 Ko | 60,2 % | 7,7 Ko |
+| `index.html` | **61,9 Ko** | référence | 64,7 Ko | référence | 80,8 Ko |
+| `salle-1.html` | **37,7 Ko** | 61,0 % | 39,5 Ko | 61,2 % | 51,9 Ko |
+| `salle-2.html` | **22,0 Ko** | 58,4 % | 23,6 Ko | 59,8 % | 36,6 Ko |
+| `salle-3.html` | **14,1 Ko** | 64,1 % | 15,5 Ko | 65,7 % | 28,3 Ko |
+| `salle-4.html` | **8,8 Ko** | 62,4 % | 10,0 Ko | 64,5 % | 16,9 Ko |
+| `salle-5.html` | **5,7 Ko** | 64,8 % | 6,5 Ko | 65,0 % | 13,5 Ko |
+| `salle-finale.html` | **3,4 Ko** | 60,2 % | 4,0 Ko | 62,0 % | 7,3 Ko |
 <!-- /poids -->
 
 ## Méthode de comptage
@@ -59,7 +59,7 @@ En production, n'importe quel hébergement statique **qui active gzip ou Brotli*
 - **Cache.** Un fichier en cache compte comme s'il venait d'être téléchargé. Le cache ne peut donc pas faire baisser les chiffres. Si le serveur répond « inchangé » (304), le navigateur ne donne plus la taille : la dernière mesure est gardée.
 - **Rechargement et retour.** La page garde sa propre ligne dans `sessionStorage` : elle n'est pas comptée deux fois. Si le cache est désactivé, comme avec `npm start` ou « Disable cache » dans F12, ces fichiers sont retéléchargés sans être ajoutés à la session.
 - **Page quittée trop tôt.** Son poids publié (attribut `data-poids`) est utilisé et précédé de « ≈ ».
-- **Script.** `scripts/verify.mjs` refait le calcul depuis les fichiers compressés. La règle est exigée sans puis avec les en-têtes HTTP. Il vérifie que la dernière page arrive au seuil (au dixième de Ko près, sans le dépasser) et que les autres restent au-dessus. Il refuse aussi les ressources externes, le chargement différé et l'ouverture d'une salle sautée.
+- **Script.** `scripts/verify.mjs` refait le calcul depuis les fichiers compressés. La règle est exigée avec gzip, puis avec les en-têtes HTTP, puis avec le Brotli rapide de Vercel, plus lourd. Il vérifie que la dernière page arrive au seuil sur Vercel (au dixième de Ko près, sans le dépasser) et que les autres restent au-dessus. Il refuse aussi les ressources externes, le chargement différé et l'ouverture d'une salle sautée.
 
 - **Contre-mesure.** `scripts/mesure.mjs` n'utilise ni le code du site ni les fichiers du disque : curl télécharge les pages et compte les octets reçus. En ligne : `npm run mesure -- https://mon-site.example`.
 
@@ -80,7 +80,7 @@ Le bouton « Nouvelle visite », présent sur chaque page, ou le logo « Musée 
 - HTML, CSS et JavaScript sans dépendance, sans police ni ressource externe.
 - Images WebP aux dimensions affichées. Une seule version par image : le poids est le même sur tous les écrans. Les grands aplats de couleur se compressent très bien.
 - Dégradation choisie : trois images, puis deux, une, une image en quatre teintes, un dessin SVG dans la page, et enfin du texte.
-- Les styles et scripts s'allègent aussi : `oeuvres.css` n'est chargé que par les salles avec images, `salles.css` et `portes.js` par toutes sauf la dernière.
+- Les styles et scripts s'allègent aussi : `oeuvres.css` n'est chargé que par les salles avec images, `salles.css` par toutes sauf la dernière.
 - Aucun chargement différé, pour que la mesure soit complète.
 
 ## Accessibilité
@@ -113,7 +113,6 @@ css/musee.css        styles communs
 css/salles.css       récits et porte vers la salle suivante
 css/oeuvres.css      styles des salles avec images
 js/weight.js         mesure et barre de poids
-js/portes.js         ferme les salles sautées
 js/relief.js         moteur 3D (WebGL 2)
 img/                 images WebP (-v : vignette du hall)
 scripts/images.py    dessine les images en 3D (numpy et Pillow)

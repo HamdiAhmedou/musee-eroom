@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr" data-salle="2" data-poids="22291">
+<html lang="fr" data-salle="2" data-poids="22027">
 <head>
   <meta charset="utf-8">
   <script>
-    // Salle sautée : elle reste fermée
+    // Salle sautée, donc plus lourde : elle reste fermée et barrée
     try {
-      const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1);
-      if (p && p.n > 2 && !v.some(s => s.n == 2)) location.replace(p.u);
+      const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1) || { n: 0 }, vue = n => v.some(s => s.n == n);
+      if (p.n > 2 && !vue(2)) location.replace(p.u);
+      addEventListener('DOMContentLoaded', () => document.querySelectorAll('#salles a').forEach((a, n) => n != 2 && n < Math.max(2, p.n) && !vue(n) && a.removeAttribute('href')));
     } catch {}
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -23,7 +24,6 @@
     .lynx dd::after { content: ""; display: block; height: var(--h); margin-top: .4rem; border-radius: 1rem; background: var(--vif); }
   </style>
   <script src="js/weight.js" defer></script>
-  <script src="js/portes.js" defer></script>
   <script id="relief" type="x-shader/x-fragment">
   // Un cadre profond : l'anneau flotte derrière la vitre
   vec3 q(vec3 p) { p.y -= 1.95; p.xz *= rot(.75 * sin(V.x)); return p; }
