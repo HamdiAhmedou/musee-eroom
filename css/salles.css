@@ -20,8 +20,8 @@ h2 { margin: 0; font-size: 1.375rem; font-weight: 700; line-height: 1.2; letter-
   .porte:hover svg { translate: .4rem; }
 }
 #salles { position: static; overflow: visible; width: auto; border: 0; background: none; }
-#salles a:not([aria-current]):hover { background: var(--teinte); }
-#salles s { text-decoration: line-through #45605e80; }
+#salles [href]:not([aria-current]):hover { background: var(--teinte); }
+#salles a:not([href]) { text-decoration: line-through #45605e80; }
 #menu { display: none; }
 @media (max-width: 1000px) {
   #menu { display: block; }

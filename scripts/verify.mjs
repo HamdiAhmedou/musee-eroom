@@ -58,7 +58,8 @@ PAGES.forEach((page, i) => {
   const html = texte(page), liens = tous(html, /<a (?!class="logo")[^>]*href="([^"#]+\.html)"/g); // le logo relance une visite
   exige(!/loading="lazy"/.test(html), `${page} : loading="lazy" interdit`);
   exige(ressources(page).every(f => !/^(https?:)?\/\//.test(f)), `${page} : ressource externe`);
-  exige(liens.every(l => PAGES.indexOf(l) >= i), `${page} : lien vers une page plus lourde`);
+  // Retour permis vers une salle déjà comptée, jamais vers une salle sautée
+  exige(i === PAGES.length - 1 || html.includes(`!v.some(s => s.n == ${i})`), `${page} : une salle sautée peut être ouverte`);
   exige(i === PAGES.length - 1 || liens.includes(PAGES[i + 1]), `${page} : pas de lien vers la salle suivante`);
   const publie = +html.match(/data-poids="(\d+)/)[1], reel = peser(page);
   exige(Math.abs(publie - reel) <= 5, `${page} : poids publié ${publie}, réel ${reel}. Lancer avec --ecrire`);

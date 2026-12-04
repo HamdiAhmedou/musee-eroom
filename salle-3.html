@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr" data-salle="3" data-poids="14349">
+<html lang="fr" data-salle="3" data-poids="14379">
 <head>
   <meta charset="utf-8">
   <script>
-    // Salle déjà quittée : retour à la salle en cours
+    // Salle sautée : elle reste fermée
     try {
-      const p = JSON.parse(sessionStorage.musee || '[]').pop();
-      if (p && p.n > 3) location.replace(p.u);
+      const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1);
+      if (p && p.n > 3 && !v.some(s => s.n == 3)) location.replace(p.u);
     } catch {}
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -16,8 +16,8 @@
   <link rel="stylesheet" href="css/musee.css">
   <link rel="stylesheet" href="css/salles.css">
   <link rel="stylesheet" href="css/oeuvres.css">
-  <script src="js/portes.js" defer></script>
   <script src="js/weight.js" defer></script>
+  <script src="js/portes.js" defer></script>
   <script id="relief" type="x-shader/x-fragment">
   vec3 q(vec3 p) { p.y -= .12; p.xz *= rot(V.x); return p; }
   vec2 toile(vec3 p) { // distance, numéro de pan
@@ -52,9 +52,9 @@
     <a class="logo" id="neuf" href="index.html" title="Nouvelle visite">Musée 2046</a>
     <button id="menu" type="button" popovertarget="salles">Salles 4/7</button>
     <ul id="salles" popover>
-      <li><s>Hall</s></li>
-      <li><s>Les preuves</s></li>
-      <li><s>L’élan collectif</s></li>
+      <li><a href="index.html">Hall</a></li>
+      <li><a href="salle-1.html">Les preuves</a></li>
+      <li><a href="salle-2.html">L’élan collectif</a></li>
       <li><a href="salle-3.html" aria-current="page">Concours Lépine</a></li>
       <li><a href="salle-4.html">Hasards heureux</a></li>
       <li><a href="salle-5.html">Les collectifs</a></li>
@@ -99,6 +99,7 @@
     </a>
   </main>
   <aside class="barre" aria-label="Poids de la visite">
+    <button type="button" onclick="history.back()">Retour</button>
     <p id="poids" role="status"><noscript>Sans JavaScript, le poids n’est pas mesuré. Seuil : 3,6 Ko</noscript></p>
     <button type="button" onclick="neuf.click()">Nouvelle visite</button>
   </aside>

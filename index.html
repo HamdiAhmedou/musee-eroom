@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr" data-salle="0" data-poids="62063">
+<html lang="fr" data-salle="0" data-poids="62108">
 <head>
   <meta charset="utf-8">
   <script>
-    // Salle déjà quittée : retour à la salle en cours
+    // Salle sautée : elle reste fermée
     try {
-      const p = JSON.parse(sessionStorage.musee || '[]').pop();
-      if (p && p.n > 0) location.replace(p.u);
+      const v = JSON.parse(sessionStorage.musee || '[]'), p = v.at(-1);
+      if (p && p.n > 0 && !v.some(s => s.n == 0)) location.replace(p.u);
     } catch {}
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -43,8 +43,8 @@
       .plan { grid-template-columns: 1fr 1fr; }
     }
   </style>
-  <script src="js/portes.js" defer></script>
   <script src="js/weight.js" defer></script>
+  <script src="js/portes.js" defer></script>
   <script id="relief" type="x-shader/x-fragment">
   const float P = 5.;
   int salle(vec3 p) { return int(clamp(floor(p.z / P), 0., 6.)); }
@@ -185,7 +185,7 @@
       <div>
         <p>Le passé tient bon, mais plus j’avance vers 2046, moins je vois les détails. Les salles sont donc de plus en plus nues.</p>
         <p>Les pages suivent le même chemin. Chacune pèse au moins un tiers de moins que la précédente. La dernière arrive exactement à notre seuil : 3,6 Ko. La barre en bas de l’écran le vérifie pendant votre visite.</p>
-        <p>On avance sans revenir en arrière. Pour tout revoir, choisissez « Nouvelle visite ».</p>
+        <p>Vous pouvez revoir une salle déjà visitée : elle n’est pas comptée deux fois. Pour tout recommencer, choisissez « Nouvelle visite ».</p>
       </div>
     </div>
     <section aria-label="Plan du musée">

@@ -41,7 +41,7 @@ button { border: 0; border-radius: 2rem; padding: .6rem 1.1rem; background: var(
 .bilan tr > :first-child { width: 45%; border-radius: 1rem 0 0 1rem; text-align: left; }
 .bilan tr > :last-child { border-radius: 0 1rem 1rem 0; }
 .bilan th { color: var(--doux); font-size: .8125rem; font-weight: 400; }
-.bilan tr:last-child td { background: var(--teinte); }
-.bilan tr:last-child em { background: #fff; }
+#ici td { background: var(--teinte); }
+#ici em { background: #fff; }
 .bilan i { display: block; height: .375rem; margin-top: .3rem; border-radius: 1rem; background: var(--vif); }
 @media (max-width: 600px) { .bilan { padding: 1rem .5rem; } .bilan tr > :nth-child(2) { display: none; } }

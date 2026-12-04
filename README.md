@@ -43,23 +43,23 @@ En production, n'importe quel hébergement statique **qui active gzip ou Brotli*
 <!-- poids -->
 | Page | Poids affiché (gzip) | / précédente | Avec en-têtes HTTP (F12) | / précédente | Sans compression |
 |---|--:|--:|--:|--:|--:|
-| `index.html` | **62,1 Ko** | référence | 65,1 Ko | référence | 81,2 Ko |
-| `salle-1.html` | **38,0 Ko** | 61,2 % | 40,0 Ko | 61,4 % | 52,2 Ko |
-| `salle-2.html` | **22,3 Ko** | 58,6 % | 24,1 Ko | 60,2 % | 36,9 Ko |
-| `salle-3.html` | **14,3 Ko** | 64,5 % | 15,9 Ko | 66,3 % | 28,6 Ko |
-| `salle-4.html` | **9,0 Ko** | 63,0 % | 10,4 Ko | 65,5 % | 17,1 Ko |
-| `salle-5.html` | **6,0 Ko** | 65,8 % | 7,0 Ko | 66,6 % | 13,8 Ko |
-| `salle-finale.html` | **3,6 Ko** | 60,0 % | 4,2 Ko | 60,0 % | 7,6 Ko |
+| `index.html` | **62,1 Ko** | référence | 65,1 Ko | référence | 81,3 Ko |
+| `salle-1.html` | **38,0 Ko** | 61,2 % | 40,0 Ko | 61,4 % | 52,3 Ko |
+| `salle-2.html` | **22,3 Ko** | 58,7 % | 24,1 Ko | 60,2 % | 37,0 Ko |
+| `salle-3.html` | **14,4 Ko** | 64,5 % | 16,0 Ko | 66,3 % | 28,8 Ko |
+| `salle-4.html` | **9,1 Ko** | 63,2 % | 10,5 Ko | 65,6 % | 17,3 Ko |
+| `salle-5.html` | **6,0 Ko** | 65,8 % | 7,0 Ko | 66,6 % | 13,9 Ko |
+| `salle-finale.html` | **3,6 Ko** | 60,2 % | 4,2 Ko | 60,2 % | 7,7 Ko |
 <!-- /poids -->
 
 ## Méthode de comptage
 
 - **Dans le navigateur.** `js/weight.js` additionne `encodedBodySize` pour la page et toutes ses ressources, avec la Performance API. C'est la taille compressée des fichiers, sans les en-têtes HTTP.
-- **Carte de bilan.** Présente sur chaque page, elle se remplit au fil de la visite. « Taille normale » est la page complète sans compression (`decodedBodySize`). « Taille réduite » est ce qui est réellement envoyé, après gzip (`encodedBodySize`) : la règle porte sur elle.
-- **Cache.** Un fichier en cache compte comme s'il venait d'être téléchargé. Le cache ne peut donc pas faire baisser les chiffres, et le total de session est un maximum.
-- **Rechargement.** La page remplace sa propre ligne dans `sessionStorage` : elle n'est pas comptée deux fois.
+- **Carte de bilan.** Présente sur chaque page, elle se remplit au fil de la visite. Le hall n'a qu'une taille, la référence fixe : son poids envoyé. Pour les autres salles, « Taille normale » est la page complète sans compression (`decodedBodySize`). « Taille réduite » est ce qui est réellement envoyé, après gzip (`encodedBodySize`) : la règle porte sur elle.
+- **Cache.** Un fichier en cache compte comme s'il venait d'être téléchargé. Le cache ne peut donc pas faire baisser les chiffres. Si le serveur répond « inchangé » (304), le navigateur ne donne plus la taille : la dernière mesure est gardée.
+- **Rechargement et retour.** La page garde sa propre ligne dans `sessionStorage` : elle n'est pas comptée deux fois. Si le cache est désactivé, comme avec `npm start` ou « Disable cache » dans F12, ces fichiers sont retéléchargés sans être ajoutés à la session.
 - **Page quittée trop tôt.** Son poids publié (attribut `data-poids`) est utilisé et précédé de « ≈ ».
-- **Script.** `scripts/verify.mjs` refait le calcul depuis les fichiers compressés. La règle est exigée sans puis avec les en-têtes HTTP. Il vérifie que la dernière page arrive au seuil (au dixième de Ko près, sans le dépasser) et que les autres restent au-dessus. Il refuse aussi les ressources externes, le chargement différé et les liens vers une page plus lourde.
+- **Script.** `scripts/verify.mjs` refait le calcul depuis les fichiers compressés. La règle est exigée sans puis avec les en-têtes HTTP. Il vérifie que la dernière page arrive au seuil (au dixième de Ko près, sans le dépasser) et que les autres restent au-dessus. Il refuse aussi les ressources externes, le chargement différé et l'ouverture d'une salle sautée.
 
 - **Contre-mesure.** `scripts/mesure.mjs` n'utilise ni le code du site ni les fichiers du disque : curl télécharge les pages et compte les octets reçus. En ligne : `npm run mesure -- https://mon-site.example`.
 
@@ -67,11 +67,11 @@ Après une modification, `node scripts/verify.mjs --ecrire` met à jour les poid
 
 ## Navigation
 
-On ne peut pas revenir vers une page plus lourde :
+On avance vers des salles toujours plus légères. On peut aussi revoir une salle déjà visitée, avec le bouton « Retour », la barre de navigation ou le bouton Précédent du navigateur :
 
-- la barre de navigation ne propose que les salles suivantes, et les précédentes sont barrées ;
-- la salle suivante remplace la salle actuelle dans l'historique du navigateur ;
-- l'adresse d'une salle déjà quittée renvoie à la salle en cours.
+- la barre affiche « Déjà comptée » (le hall reste « Référence » : la règle ne s'applique pas à la première page), et la salle garde sa ligne : la session n'augmente pas. En production, ses fichiers viennent normalement du cache ;
+- la règle des 2/3 porte sur la première visite de chaque salle ;
+- une salle sautée est barrée. Elle est plus lourde que la salle la plus avancée, donc même son adresse renvoie vers celle-ci.
 
 Le bouton « Nouvelle visite », présent sur chaque page, ou le logo « Musée 2046 » vide la session et revient au hall, qui redevient la référence.
 
@@ -100,7 +100,7 @@ Les faits des salles 1 et 2 (2006 à 2026) sont réels. Les salles 3 à 5 sont u
 
 ## Limites connues
 
-- Sans JavaScript, on peut visiter le musée, mais le poids n'est pas mesuré et le bouton Précédent fonctionne normalement.
+- Sans JavaScript, on peut visiter le musée, mais le poids n'est pas mesuré.
 - Ouvert directement depuis le disque (`file://`), le navigateur ne donne pas la taille des fichiers : la barre affiche les poids publiés, avec « ≈ ».
 - Sans compression (`python -m http.server`, Live Server), le texte pèse plus lourd et certaines salles affichent ✗. Utiliser `npm start`.
 - Une extension qui injecte des fichiers dans la page peut fausser la mesure.
@@ -113,7 +113,7 @@ css/musee.css        styles communs
 css/salles.css       récits et porte vers la salle suivante
 css/oeuvres.css      styles des salles avec images
 js/weight.js         mesure et barre de poids
-js/portes.js         navigation sans retour en arrière
+js/portes.js         ferme les salles sautées
 js/relief.js         moteur 3D (WebGL 2)
 img/                 images WebP (-v : vignette du hall)
 scripts/images.py    dessine les images en 3D (numpy et Pillow)

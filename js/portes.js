@@ -1,7 +1,7 @@
-// La salle suivante remplace la salle actuelle dans l'historique :
-// le bouton Précédent ne peut pas ramener à une page plus lourde.
-for (const lien of document.querySelectorAll('.porte, #salles a')) lien.addEventListener('click', e => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-  e.preventDefault();
-  location.replace(lien.href);
-});
+// On peut revoir une salle visitée, pas ouvrir une salle sautée, plus lourde
+try {
+  const vues = JSON.parse(sessionStorage.musee).map(p => p.n);
+  document.querySelectorAll('#salles a').forEach((lien, n) => {
+    if (n < vues.at(-1) && !vues.includes(n)) lien.removeAttribute('href');
+  });
+} catch {}
