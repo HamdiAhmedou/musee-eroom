@@ -1,0 +1,47 @@
+/* Socle commun aux 7 pages. Trois couleurs : encre, sarcelle, brume. */
+:root {
+  --encre: #0b2b2b; --sarcelle: #0c766b; --brume: #e8f3f1;
+  --verre: #ffffffc7; --doux: #45605e; --teinte: #0c766b1a;
+  --vif: linear-gradient(90deg, #0c766b, #2cc3ac);
+  --ombre: 0 1px 2px #0b2b2b0d, 0 1rem 2.5rem #0b2b2b14;
+  --cote: max(1rem, 50% - 35rem);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 5.5rem var(--cote) 6rem; color: var(--encre); font: 1rem/1.6 "Segoe UI Variable Text", system-ui, sans-serif;
+  background: radial-gradient(45rem 35rem at 95% 0, #9fe3d5, #0000), radial-gradient(45rem 40rem at 0 75%, #bfe6ee, #0000) var(--brume); background-attachment: fixed;
+}
+h1, p { margin: 0; }
+h1 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); font-weight: 700; line-height: 1.05; letter-spacing: -.035em; }
+a { color: inherit; }
+button { border: 0; border-radius: 2rem; padding: .6rem 1.1rem; background: var(--encre); color: #fff; font: inherit; font-weight: 600; line-height: 1.2; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--sarcelle); outline-offset: 3px; }
+.evite { position: absolute; top: -5rem; z-index: 3; padding: 1rem; background: var(--encre); color: #fff; }
+.evite:focus { top: 1rem; }
+
+.nav, .barre, .bilan { border: 1px solid #fff; background: var(--verre); box-shadow: var(--ombre); backdrop-filter: blur(20px); }
+.nav, .barre {
+  position: fixed; z-index: 2; inset: .9rem var(--cote) auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .45rem .5rem .45rem 1.4rem; border-radius: 2rem; font-size: .875rem; line-height: 1.2;
+}
+.logo { font-size: 1rem; font-weight: 700; text-decoration: none; }
+#salles { display: flex; gap: .15rem; margin: 0; padding: 0; color: var(--doux); list-style: none; }
+#salles li > * { display: block; padding: .6rem .85rem; border-radius: 2rem; text-decoration: none; }
+#salles [aria-current] { background: var(--encre); color: #fff; font-weight: 600; }
+.barre { inset: auto 0 .9rem; width: fit-content; max-width: calc(100% - 2rem); min-height: 3.1rem; margin: auto; }
+#poids { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#poids small { font-size: inherit; font-weight: 400; color: var(--doux); }
+#poids strong, .bilan em { padding: .25rem .7rem; border-radius: 2rem; background: var(--teinte); color: var(--sarcelle); font-style: normal; font-weight: 600; }
+
+.bilan { padding: 1.5rem; border-radius: 1.75rem; }
+.bilan:empty { display: none; }
+.bilan p b { font-size: 2rem; line-height: 1; letter-spacing: -.03em; }
+.bilan table { width: 100%; margin-top: .5rem; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.bilan tr > * { padding: .4rem .75rem; text-align: right; }
+.bilan tr > :first-child { width: 45%; border-radius: 1rem 0 0 1rem; text-align: left; }
+.bilan tr > :last-child { border-radius: 0 1rem 1rem 0; }
+.bilan th { color: var(--doux); font-size: .8125rem; font-weight: 400; }
+.bilan tr:last-child td { background: var(--teinte); }
+.bilan tr:last-child em { background: #fff; }
+.bilan i { display: block; height: .375rem; margin-top: .3rem; border-radius: 1rem; background: var(--vif); }
+@media (max-width: 600px) { .bilan { padding: 1rem .5rem; } .bilan tr > :nth-child(2) { display: none; } }

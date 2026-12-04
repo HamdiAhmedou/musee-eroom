@@ -1,0 +1,3 @@
+# Fins de ligne identiques partout : sinon les poids changent
+* text=auto eol=lf
+*.webp binary

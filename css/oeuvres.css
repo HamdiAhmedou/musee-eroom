@@ -1,0 +1,32 @@
+/* Salles avec images (hall et salles 1 à 4) */
+.scene { isolation: isolate; }
+img { display: block; width: 100%; height: auto; }
+.oeuvre { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 58%; }
+.oeuvre :is(img, canvas) { width: 100%; height: 100%; }
+.oeuvre img { object-fit: cover; mask-image: linear-gradient(90deg, #0000, #000 25%); }
+.scene > :not(.oeuvre) { max-width: 42%; }
+/* La 3D remplace l'image quand elle est prête (js/relief.js) */
+.oeuvre canvas { position: absolute; inset: 0; animation: parait .6s; }
+.oeuvre img { transition: opacity .6s; }
+.relief .oeuvre { z-index: 0; cursor: grab; touch-action: pan-y; }
+.relief .oeuvre:active { cursor: grabbing; }
+.relief .oeuvre img { opacity: 0; }
+.scene > :is(h1, .intro, .fiction) { position: relative; z-index: 1; pointer-events: none; }
+#tourner { position: absolute; z-index: 1; right: 1.25rem; bottom: 1.25rem; }
+#tourner[hidden] { display: none; }
+@keyframes parait { from { opacity: 0; } }
+.recit { display: grid; gap: 1rem 2.5rem; margin-top: 1.25rem; padding: 2.25rem; border: 1px solid #fff; border-radius: 1.75rem; background: var(--verre); box-shadow: var(--ombre); }
+.recit .date { margin-bottom: .75rem; }
+.recit p + p { margin-top: .75rem; }
+.recit h2 { font-size: 2rem; letter-spacing: -.03em; }
+.vue { padding: .6rem; }
+.vue img { border-radius: 1.25rem; }
+.vue > div { display: grid; gap: .6rem; padding: .5rem .9rem .9rem; }
+@media (min-width: 701px) { .recit { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) {
+  .scene { justify-content: start; padding: 1.5rem 1.5rem 0; }
+  .scene > :not(.oeuvre) { max-width: none; }
+  .oeuvre { order: 1; position: relative; inset: auto; width: auto; aspect-ratio: 4/3; margin: 0 -1.5rem; }
+  .oeuvre img { mask-image: linear-gradient(#0000, #000 12%); }
+  #tourner { position: static; align-self: start; }
+}

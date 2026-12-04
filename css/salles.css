@@ -1,0 +1,30 @@
+/* Menu, récits et porte de sortie : toutes les pages sauf la dernière */
+html { scroll-padding: 5.5rem 0; }
+p { text-wrap: pretty; }
+h2 { margin: 0; font-size: 1.375rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+#poids .non { background: var(--encre); color: #fff; }
+.scene { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: start; gap: 1rem; min-height: min(62svh, 28rem); padding: 3rem; border: 1px solid #fff; border-radius: 1.75rem; background: radial-gradient(circle at 71% 45%, #fff, #c4e2db 80%); box-shadow: var(--ombre); }
+.intro { max-width: 32em; font-size: 1.0625rem; }
+.fiction, .date { width: fit-content; padding: .25rem .75rem; border-radius: 2rem; background: var(--teinte); color: var(--sarcelle); font-size: .8125rem; font-weight: 600; }
+.grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+.carte { display: flex; flex-direction: column; gap: .75rem; padding: 1.5rem; border: 1px solid #fff; border-radius: 1.75rem; background: var(--verre); box-shadow: var(--ombre); }
+.trou { padding: 0 .5em; border-radius: 1em; background: var(--teinte); color: var(--doux); }
+.bilan { margin-top: 1.25rem; }
+.adieu { margin: 2.5rem 0 1rem; text-align: center; color: var(--doux); }
+.porte { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.75rem 2rem; border-radius: 1.75rem; background: linear-gradient(110deg, var(--encre) 30%, var(--sarcelle)); color: #fff; box-shadow: var(--ombre); font-size: .9375rem; text-decoration: none; }
+.porte b { display: block; font-size: 1.875rem; line-height: 1.2; letter-spacing: -.03em; }
+.porte svg { flex: none; width: 3.5rem; padding: 1rem; border-radius: 50%; background: #fff; color: var(--encre); }
+@media (prefers-reduced-motion: no-preference) {
+  .carte, .porte, .porte svg { transition: translate .25s; }
+  .carte:hover, .porte:hover { translate: 0 -.25rem; }
+  .porte:hover svg { translate: .4rem; }
+}
+#salles { position: static; overflow: visible; width: auto; border: 0; background: none; }
+#salles a:not([aria-current]):hover { background: var(--teinte); }
+#salles s { text-decoration: line-through #45605e80; }
+#menu { display: none; }
+@media (max-width: 1000px) {
+  #menu { display: block; }
+  #salles { display: none; position: fixed; inset: 4.75rem 1rem auto; padding: .75rem; border-radius: 1.5rem; background: #fff; box-shadow: var(--ombre); }
+  #salles:popover-open { display: grid; }
+}

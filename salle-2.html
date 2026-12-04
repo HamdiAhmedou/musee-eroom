@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr" data-salle="2" data-poids="22263">
+<head>
+  <meta charset="utf-8">
+  <script>
+    // Salle déjà quittée : retour à la salle en cours
+    try {
+      const p = JSON.parse(sessionStorage.musee || '[]').pop();
+      if (p && p.n > 2) location.replace(p.u);
+    } catch {}
+  </script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>L’élan collectif · Musée des réussites de l’Humanité</title>
+  <meta name="description" content="2016 à 2026 : l’image d’un trou noir, les vaccins à ARN messager et le retour du lynx ibérique.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%232a7d72' d='M1 8V4a3 3 0 0 1 6 0v4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/musee.css">
+  <link rel="stylesheet" href="css/salles.css">
+  <link rel="stylesheet" href="css/oeuvres.css">
+  <style>
+    .lynx dl { display: flex; align-items: end; gap: 1rem; margin: 0; }
+    .lynx dl div { flex: 1; display: flex; flex-direction: column-reverse; }
+    .lynx dd { margin: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+    .lynx dd::after { content: ""; display: block; height: var(--h); margin-top: .4rem; border-radius: 1rem; background: var(--vif); }
+  </style>
+  <script src="js/portes.js" defer></script>
+  <script src="js/weight.js" defer></script>
+  <script id="relief" type="x-shader/x-fragment">
+  // Un cadre profond : l'anneau flotte derrière la vitre
+  vec3 q(vec3 p) { p.y -= 1.95; p.xz *= rot(.75 * sin(V.x)); return p; }
+  vec2 carte(vec3 p) {
+    vec3 s = p; p = q(p);
+    float cadre = max(boite(p, vec3(1.75, 1.5, .3), .05), -boite(p + vec3(0, 0, .3), vec3(1.55, 1.3, .5), .01));
+    vec2 r = vec2(cadre, 5);
+    r = U(r, vec2(length(p) - .5, 2));
+    vec3 a = p; a.yz *= rot(.35);
+    r = U(r, vec2(length(vec2(length(a.xy) - .82, a.z * 2.2)) * .45 - .06, 4));
+    return U(r, vec2(boite(s - vec3(0, .22, 0), vec3(.9, .22, .4), .04), 1));
+  }
+  float ombrable(vec3 p) { return carte(p).x; }
+  vec4 teinte(float m, vec3 p) {
+    if (m < 1.5) return vec4(hexa(0x2a7d72), .1);
+    if (m < 3.) return vec4(0);
+    p = q(p);
+    if (m < 4.5) return vec4(mix(hexa(0x2a7d72), hexa(0xf3f7f4), .5 - .5 * sin(atan(p.y, p.x) + V.w * .6)), -1.5);
+    // Le fond du cadre reçoit la lueur de l'anneau
+    float g = p.z > .15 && abs(p.x) < 1.54 && abs(p.y) < 1.29 ? exp(-pow((length(p.xy) - .82) / .3, 2.)) : 0.;
+    return vec4(mix(hexa(p.z > .15 && abs(p.x) < 1.54 && abs(p.y) < 1.29 ? 0x0e1a1c : 0xe4efeb), vec3(.16, .5, .44), g), g > 0. ? -g : .2);
+  }
+  </script>
+  <script src="js/relief.js" defer></script>
+</head>
+<body>
+  <a class="evite" href="#contenu">Aller au contenu</a>
+  <nav class="nav" aria-label="Salles du musée">
+    <a class="logo" id="neuf" href="index.html" title="Nouvelle visite">Musée 2046</a>
+    <button id="menu" type="button" popovertarget="salles">Salles 3/7</button>
+    <ul id="salles" popover>
+      <li><s>Hall</s></li>
+      <li><s>Les preuves</s></li>
+      <li><a href="salle-2.html" aria-current="page">L’élan collectif</a></li>
+      <li><a href="salle-3.html">Concours Lépine</a></li>
+      <li><a href="salle-4.html">Hasards heureux</a></li>
+      <li><a href="salle-5.html">Les collectifs</a></li>
+      <li><a href="salle-finale.html">2046</a></li>
+    </ul>
+  </nav>
+  <main id="contenu" tabindex="-1">
+    <div class="scene">
+      <h1>L’élan collectif</h1>
+      <p class="intro">2016 à 2026. Personne n’aurait réussi seul. Cette salle est la dernière dont tous les faits sont réels.</p>
+      <div class="oeuvre">
+        <img src="img/trou-noir.webp" width="520" height="390" alt="Dans un cadre accroché au mur, un anneau de lumière verte et blanche, plus brillant vers le bas, entoure un disque noir.">
+      </div>
+      <button id="tourner" type="button" hidden>Faire tourner</button>
+    </div>
+    <article class="recit">
+      <h2>Photographier l’invisible</h2>
+      <div>
+        <p class="date">10 avril 2019</p>
+        <p>Pour voir le trou noir de la galaxie M87, il aurait fallu un télescope grand comme la Terre. Plus de 200 scientifiques en fabriquent l’équivalent en synchronisant huit radiotélescopes, de l’Antarctique à l’Espagne.</p>
+      </div>
+    </article>
+    <div class="grille">
+      <article class="carte vue">
+        <img src="img/flacons.webp" width="720" height="540" alt="Trois flacons de vaccin de tailles différentes. Une ligne verte ondule sur leurs étiquettes.">
+        <div>
+          <p class="date">2 décembre 2020</p>
+          <h2>Un vaccin en moins d’un an</h2>
+          <p>La séquence génétique du virus du Covid-19 est publiée en janvier 2020. Un vaccin à ARN messager est autorisé en décembre. Il repose sur les travaux de Katalin Karikó et Drew Weissman, publiés quinze ans plus tôt dans une quasi-indifférence.</p>
+        </div>
+      </article>
+      <article class="carte lynx">
+        <dl>
+          <div style="--h: 1.25rem"><dt>adultes en 2001</dt><dd>62</dd></div>
+          <div style="--h: 13.1rem"><dt>adultes en 2022</dt><dd>648</dd></div>
+        </dl>
+        <h2>Le retour du lynx ibérique</h2>
+        <p>C’était le félin le plus menacé du monde. En Espagne et au Portugal, on a replanté des buissons, ramené des lapins, aménagé des routes et élevé des petits. En juin 2024, il quitte la liste des espèces « en danger ».</p>
+      </article>
+    </div>
+    <section class="bilan" id="bilan" aria-label="Bilan de la visite"></section>
+    <p class="adieu">À partir d’ici, personne d’autre que moi n’a vu la suite. Il faudra me croire sur parole.</p>
+    <a class="porte" href="salle-3.html">
+      <span>Salle suivante, 2026 à 2031 <b>Le concours Lépine</b></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+    </a>
+  </main>
+  <aside class="barre" aria-label="Poids de la visite">
+    <p id="poids" role="status"><noscript>Sans JavaScript, le poids n’est pas mesuré. Seuil : 3,6 Ko</noscript></p>
+    <button type="button" onclick="neuf.click()">Nouvelle visite</button>
+  </aside>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "musee-eroom-7",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "mesure": "node scripts/mesure.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

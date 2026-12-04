@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr" data-salle="4" data-poids="9043">
+<head>
+  <meta charset="utf-8">
+  <script>
+    // Salle déjà quittée : retour à la salle en cours
+    try {
+      const p = JSON.parse(sessionStorage.musee || '[]').pop();
+      if (p && p.n > 4) location.replace(p.u);
+    } catch {}
+  </script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Les hasards heureux · Musée des réussites de l’Humanité</title>
+  <meta name="description" content="2031 à 2036 : trois découvertes accidentelles imaginaires.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%232a7d72' d='M1 8V4a3 3 0 0 1 6 0v4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/musee.css">
+  <link rel="stylesheet" href="css/salles.css">
+  <link rel="stylesheet" href="css/oeuvres.css">
+  <script src="js/portes.js" defer></script>
+  <script src="js/weight.js" defer></script>
+</head>
+<body>
+  <a class="evite" href="#contenu">Aller au contenu</a>
+  <nav class="nav" aria-label="Salles du musée">
+    <a class="logo" id="neuf" href="index.html" title="Nouvelle visite">Musée 2046</a>
+    <button id="menu" type="button" popovertarget="salles">Salles 5/7</button>
+    <ul id="salles" popover>
+      <li><s>Hall</s></li>
+      <li><s>Les preuves</s></li>
+      <li><s>L’élan collectif</s></li>
+      <li><s>Concours Lépine</s></li>
+      <li><a href="salle-4.html" aria-current="page">Hasards heureux</a></li>
+      <li><a href="salle-5.html">Les collectifs</a></li>
+      <li><a href="salle-finale.html">2046</a></li>
+    </ul>
+  </nav>
+  <main id="contenu" tabindex="-1">
+    <div class="scene">
+      <p class="fiction">Souvenirs du futur : une fiction</p>
+      <h1>Les hasards heureux</h1>
+      <p class="intro">2031 à 2036. La 3D s’est figée, et quelques mots sont partis. Je laisse leur place vide.</p>
+      <div class="oeuvre">
+        <img src="img/tasse.webp" width="380" height="285" alt="Image en quatre teintes de vert : des champignons poussent dans une tasse de café oubliée.">
+      </div>
+    </div>
+    <div class="grille">
+      <article class="carte">
+        <p class="date">2032</p>
+        <h2>La tasse de la doctorante</h2>
+        <p>Elle oublie son café au laboratoire de <span class="trou">oublié</span>. Au retour des congés, un champignon a mangé la touillette en plastique. Trois ans plus tard, il nettoie des décharges entières.</p>
+      </article>
+      <article class="carte">
+        <p class="date">2034</p>
+        <h2>Le port silencieux</h2>
+        <p>Une panne arrête les moteurs du port de <span class="trou">oublié</span> pendant neuf jours. Le quatrième, les baleines reviennent. Depuis, les navires à quai se branchent à terre.</p>
+      </article>
+      <article class="carte">
+        <p class="date">2035</p>
+        <h2>L’erreur de virgule</h2>
+        <p>Une agricultrice arrose dix fois moins que prévu, à cause d’une virgule mal placée. Les racines descendent chercher l’eau. La méthode prend le nom de <span class="trou">oublié</span>.</p>
+      </article>
+    </div>
+    <section class="bilan" id="bilan" aria-label="Bilan de la visite"></section>
+    <p class="adieu">Après, je n’ai plus d’images. Juste des silhouettes.</p>
+    <a class="porte" href="salle-5.html">
+      <span>Salle suivante, 2036 à 2041 <b>Les collectifs</b></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+    </a>
+  </main>
+  <aside class="barre" aria-label="Poids de la visite">
+    <p id="poids" role="status"><noscript>Sans JavaScript, le poids n’est pas mesuré. Seuil : 3,6 Ko</noscript></p>
+    <button type="button" onclick="neuf.click()">Nouvelle visite</button>
+  </aside>
+</body>
+</html>

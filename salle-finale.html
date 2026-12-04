@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr" data-salle="6" data-poids="3571">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>2046 · Musée des réussites de l’Humanité</title>
+  <meta name="description" content="La dernière salle est vide. La suite vous appartient.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/musee.css">
+  <style>
+    @media (min-width: 900px) { main { display: grid; grid-template-columns: 1fr 2fr; align-items: center; gap: 2rem; } }
+    h1 { font-size: 6rem; color: var(--sarcelle); }
+    main button { margin: 1.5rem 0; }
+  </style>
+  <script src="js/weight.js" defer></script>
+</head>
+<body>
+  <a class="evite" href="#contenu">Aller au contenu</a>
+  <nav class="nav" aria-label="Salles du musée">
+    <a class="logo" id="neuf" href="index.html">Musée 2046</a>
+    <ul id="salles"><li><a href="salle-finale.html" aria-current="page">2046</a></ul>
+  </nav>
+  <main id="contenu" tabindex="-1">
+    <div>
+      <h1>2046</h1>
+      <p>Cette salle était vide. Elle vous attendait. Qu’allez-vous y mettre ?</p>
+      <button type="button" onclick="neuf.click()">Commencer une nouvelle visite</button>
+    </div>
+    <section class="bilan" id="bilan" aria-label="Bilan de la visite"></section>
+  </main>
+  <aside class="barre" aria-label="Poids de la visite">
+    <p id="poids" role="status"><noscript>Sans JavaScript, le poids n’est pas mesuré. Seuil : 3,6 Ko</noscript></p>
+  </aside>
+</body>
+</html>

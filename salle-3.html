@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr" data-salle="3" data-poids="14349">
+<head>
+  <meta charset="utf-8">
+  <script>
+    // Salle déjà quittée : retour à la salle en cours
+    try {
+      const p = JSON.parse(sessionStorage.musee || '[]').pop();
+      if (p && p.n > 3) location.replace(p.u);
+    } catch {}
+  </script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Le concours Lépine · Musée des réussites de l’Humanité</title>
+  <meta name="description" content="2026 à 2031 : trois inventions imaginaires du concours Lépine.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%232a7d72' d='M1 8V4a3 3 0 0 1 6 0v4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/musee.css">
+  <link rel="stylesheet" href="css/salles.css">
+  <link rel="stylesheet" href="css/oeuvres.css">
+  <script src="js/portes.js" defer></script>
+  <script src="js/weight.js" defer></script>
+  <script id="relief" type="x-shader/x-fragment">
+  vec3 q(vec3 p) { p.y -= .12; p.xz *= rot(V.x); return p; }
+  vec2 toile(vec3 p) { // distance, numéro de pan
+    p.xy *= rot(.1);
+    float r = length(p.xz), t = atan(p.z, p.x) / 6.2832 * 8., k = abs(fract(t) - .5) * 2.;
+    return vec2(max(abs(p.y - 2.05 - .34 * pow(r, 1.75) + .09 * k * r) * .55 - .012, r - 1.7 + .16 * (1. - k)), mod(floor(t), 2.));
+  }
+  vec2 carte(vec3 p) {
+    vec3 g = p; p = q(p);
+    vec2 t = toile(p), r = vec2(t.x, 1. + t.y);
+    vec3 m = p; m.xy *= rot(.1);
+    float noir = min(caps(m, vec3(0, .9, 0), vec3(0, 2.7, 0), .035), cyl(p - vec3(0, .95, 0), .16, .1, .02));
+    noir = min(noir, max(abs(length(vec2(length(p.xy - vec2(.5, .48)) - .26, p.z))) - .05, .48 - p.x));
+    r = U(U(r, vec2(noir, 3)), vec2(cyl(p - vec3(0, .42, 0), .5, .5, .1), 4));
+    // La pluie tombe dans la toile
+    for (float i = 0.; i < 6.; i++) {
+      vec3 c = vec3(sin(i * 2.4) * .9, 3.9 - fract(V.w * .45 + i * .37) * 1.5, cos(i * 4.1) * .7);
+      r = U(r, vec2(length((g - c) * vec3(1, .6, 1)) - .05, 5));
+    }
+    return r;
+  }
+  float ombrable(vec3 p) { return carte(p).x; }
+  vec4 teinte(float m, vec3 p) {
+    return m < 1.5 ? vec4(hexa(0x2a7d72), -.5) : m < 2.5 ? vec4(hexa(0xf3f7f4), -.2) : m < 3.5 ? vec4(hexa(0x9fcabf), .3) : m < 4.5 ? vec4(hexa(0xf3f7f4), .3) : vec4(hexa(0x9fcabf), .8);
+  }
+  </script>
+  <script src="js/relief.js" defer></script>
+</head>
+<body>
+  <a class="evite" href="#contenu">Aller au contenu</a>
+  <nav class="nav" aria-label="Salles du musée">
+    <a class="logo" id="neuf" href="index.html" title="Nouvelle visite">Musée 2046</a>
+    <button id="menu" type="button" popovertarget="salles">Salles 4/7</button>
+    <ul id="salles" popover>
+      <li><s>Hall</s></li>
+      <li><s>Les preuves</s></li>
+      <li><s>L’élan collectif</s></li>
+      <li><a href="salle-3.html" aria-current="page">Concours Lépine</a></li>
+      <li><a href="salle-4.html">Hasards heureux</a></li>
+      <li><a href="salle-5.html">Les collectifs</a></li>
+      <li><a href="salle-finale.html">2046</a></li>
+    </ul>
+  </nav>
+  <main id="contenu" tabindex="-1">
+    <div class="scene">
+      <p class="fiction">Souvenirs du futur : une fiction</p>
+      <h1>Le concours Lépine</h1>
+      <p class="intro">2026 à 2031. Des inventions de garage, de cuisine et de cour d’école. On riait devant les stands, puis on demandait le prix.</p>
+      <div class="oeuvre">
+        <img src="img/parapluie.webp" width="520" height="390" alt="Un parapluie vert et blanc ouvert à l’envers, comme un bol. Il recueille la pluie et la conduit dans un bidon blanc.">
+      </div>
+      <button id="tourner" type="button" hidden>Faire tourner</button>
+    </div>
+    <article class="recit">
+      <h2>Le parapluie-citerne</h2>
+      <div>
+        <p class="date">2027</p>
+        <p>Un facteur à la retraite casse son parapluie un jour d’orage. Il s’ouvre à l’envers et se remplit. L’homme perce le manche et pose un bidon dessous.</p>
+        <p>Deux étés plus tard, les jardins partagés de 40 villes arrosent avec la pluie du matin.</p>
+      </div>
+    </article>
+    <div class="grille">
+      <article class="carte">
+        <p class="date">2029</p>
+        <h2>La boîte à pannes</h2>
+        <p>On la pose sur une machine à laver, elle écoute, puis elle dit quelle pièce changer et comment. Deux sœurs l’ont entraînée avec les bruits de 11 000 appareils, enregistrés dans des ateliers de réparation.</p>
+      </article>
+      <article class="carte">
+        <p class="date">2031</p>
+        <h2>La prise qui boude</h2>
+        <p>Imaginée par une classe de CM2 : si personne ne lui dit bonjour de la journée, elle coupe les appareils en veille. Le jury a ri. Le lycée voisin a divisé par trois sa consommation de nuit.</p>
+      </article>
+    </div>
+    <section class="bilan" id="bilan" aria-label="Bilan de la visite"></section>
+    <p class="adieu">La suite est plus floue. Je me souviens surtout d’une tasse.</p>
+    <a class="porte" href="salle-4.html">
+      <span>Salle suivante, 2031 à 2036 <b>Les hasards heureux</b></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+    </a>
+  </main>
+  <aside class="barre" aria-label="Poids de la visite">
+    <p id="poids" role="status"><noscript>Sans JavaScript, le poids n’est pas mesuré. Seuil : 3,6 Ko</noscript></p>
+    <button type="button" onclick="neuf.click()">Nouvelle visite</button>
+  </aside>
+</body>
+</html>

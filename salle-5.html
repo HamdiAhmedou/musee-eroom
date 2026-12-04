@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr" data-salle="5" data-poids="5953">
+<head>
+  <meta charset="utf-8">
+  <script>
+    // Salle déjà quittée : retour à la salle en cours
+    try {
+      const p = JSON.parse(sessionStorage.musee || '[]').pop();
+      if (p && p.n > 5) location.replace(p.u);
+    } catch {}
+  </script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Les collectifs · Musée des réussites de l’Humanité</title>
+  <meta name="description" content="2036 à 2041 : trois aventures collectives imaginaires, presque oubliées.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%232a7d72' d='M1 8V4a3 3 0 0 1 6 0v4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/musee.css">
+  <link rel="stylesheet" href="css/salles.css">
+  <style>
+    .scene { min-height: 0; background: var(--verre); }
+    .scene svg { width: 100%; }
+  </style>
+  <script src="js/portes.js" defer></script>
+  <script src="js/weight.js" defer></script>
+</head>
+<body>
+  <a class="evite" href="#contenu">Aller au contenu</a>
+  <nav class="nav" aria-label="Salles du musée">
+    <a class="logo" id="neuf" href="index.html" title="Nouvelle visite">Musée 2046</a>
+    <button id="menu" type="button" popovertarget="salles">Salles 6/7</button>
+    <ul id="salles" popover>
+      <li><s>Hall</s></li>
+      <li><s>Les preuves</s></li>
+      <li><s>L’élan collectif</s></li>
+      <li><s>Concours Lépine</s></li>
+      <li><s>Hasards heureux</s></li>
+      <li><a href="salle-5.html" aria-current="page">Les collectifs</a></li>
+      <li><a href="salle-finale.html">2046</a></li>
+    </ul>
+  </nav>
+  <main id="contenu" tabindex="-1">
+    <div class="scene">
+      <p class="fiction">Souvenirs du futur : une fiction</p>
+      <h1>Les collectifs</h1>
+      <p class="intro">2036 à 2041. Je ne vois plus les visages, mais ils étaient nombreux.</p>
+      <svg viewBox="-4 0 1008 154" role="img" aria-label="Une rangée d’arbres dessinés au trait, serrés à gauche, de plus en plus rares vers la droite." fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <defs><path id="a" d="M0 0v-62M0-28l14-14M0-40l-12-12M0-118c20 0 32 16 30 34s-14 26-30 26-28-8-30-26 10-34 30-34z"/></defs>
+        <use href="#a" transform="translate(30 150)scale(1.1)"/>
+        <use href="#a" transform="translate(78 150)scale(.8)"/>
+        <use href="#a" transform="translate(118 150)scale(1.25)"/>
+        <use href="#a" transform="translate(170 150)scale(.95)"/>
+        <use href="#a" transform="translate(214 150)scale(1.15)"/>
+        <use href="#a" transform="translate(266 150)scale(.75)"/>
+        <use href="#a" transform="translate(304 150)scale(1.05)"/>
+        <use href="#a" transform="translate(362 150)scale(.9)"/>
+        <use href="#a" transform="translate(424 150)scale(1.1)"/>
+        <use href="#a" transform="translate(500 150)scale(.7)"/>
+        <use href="#a" transform="translate(590 150)scale(.95)"/>
+        <use href="#a" transform="translate(700 150)scale(.7)"/>
+        <use href="#a" transform="translate(840 150)scale(.8)"/>
+        <path d="M0 150h440M460 150h90M575 150h50M655 150h24M720 150h10M780 150h4M850 150h1M940 150h1"/>
+      </svg>
+    </div>
+    <div class="grille">
+      <article class="carte">
+        <p class="date">2037</p>
+        <h2>La Grande Haie</h2>
+        <p>Chaque village plante son kilomètre. De Porto à <span class="trou">oublié</span>, les oiseaux voyagent à l’ombre.</p>
+      </article>
+      <article class="carte">
+        <p class="date">2039</p>
+        <h2>Les jeudis</h2>
+        <p>Un jour par semaine pour réparer, garder, apprendre, <span class="trou">oublié</span>. Personne n’a voulu revenir en arrière.</p>
+      </article>
+      <article class="carte">
+        <p class="date">2041</p>
+        <h2>Le traité de <span class="trou">oublié</span></h2>
+        <p>Je sais qu’on a pleuré de joie. Je ne sais plus pourquoi.</p>
+      </article>
+    </div>
+    <section class="bilan" id="bilan" aria-label="Bilan de la visite"></section>
+    <p class="adieu">Il reste une porte.</p>
+    <a class="porte" href="salle-finale.html">
+      <span>Salle suivante, dernière salle <b>2046</b></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+    </a>
+  </main>
+  <aside class="barre" aria-label="Poids de la visite">
+    <p id="poids" role="status"><noscript>Sans JavaScript, le poids n’est pas mesuré. Seuil : 3,6 Ko</noscript></p>
+    <button type="button" onclick="neuf.click()">Nouvelle visite</button>
+  </aside>
+</body>
+</html>

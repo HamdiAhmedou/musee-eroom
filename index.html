@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr" data-salle="0" data-poids="62063">
+<head>
+  <meta charset="utf-8">
+  <script>
+    // Salle déjà quittée : retour à la salle en cours
+    try {
+      const p = JSON.parse(sessionStorage.musee || '[]').pop();
+      if (p && p.n > 0) location.replace(p.u);
+    } catch {}
+  </script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hall · Musée des réussites de l’Humanité</title>
+  <meta name="description" content="Un musée des réussites humaines de 2006 à 2046, qui s’allège de salle en salle.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%232a7d72' d='M1 8V4a3 3 0 0 1 6 0v4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/musee.css">
+  <link rel="stylesheet" href="css/salles.css">
+  <link rel="stylesheet" href="css/oeuvres.css">
+  <style>
+    .scene { min-height: calc(100svh - 10.5rem); }
+    .oeuvre { width: 100%; }
+    .oeuvre img { mask: none; object-position: 75% 100%; }
+    .scene > .intro { max-width: 24rem; }
+    /* Avec la 3D, le défilement fait avancer dans les salles */
+    .relief .marche { height: 400svh; }
+    .relief .scene { position: sticky; top: 5.5rem; }
+    .relief .scene > :is(h1, .intro) { opacity: calc(1 - var(--avancee, 0) * 9); translate: 0 calc(var(--avancee, 0) * -20rem); }
+    .relief .oeuvre { cursor: auto; }
+    .scene > #cartel { position: absolute; z-index: 1; inset: auto auto 1.25rem 1.25rem; padding: .6rem 1.2rem; border-radius: 2rem; background: var(--encre); color: #fff; font-weight: 600; }
+    #cartel:empty { display: none; }
+    .plan { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    .plan li { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-rows: 10rem auto; gap: 0 .35rem; padding: .6rem; }
+    .plan svg { width: 100%; height: 100%; border-radius: 1.25rem; background: var(--teinte); color: var(--sarcelle); }
+    .plan li:last-child::before { content: "À vous d’écrire la suite"; display: grid; place-content: center; border: 2px dashed #0c766b66; border-radius: 1.25rem; color: var(--sarcelle); font-weight: 600; }
+    .plan div { grid-area: 2 / 1 / 3 / span var(--n); padding: .9rem .9rem .6rem; color: var(--doux); font-size: .875rem; }
+    .plan h3 { margin: 0; color: var(--encre); font-size: 1.125rem; font-weight: 700; letter-spacing: -.02em; }
+    .plan img { height: 100%; border-radius: 1.25rem; object-fit: cover; }
+    .plan img:only-of-type { object-position: 50% 15%; }
+    @media (max-width: 700px) {
+      .scene { padding: 1.5rem; }
+      .oeuvre { position: absolute; inset: 0; aspect-ratio: auto; margin: 0; }
+      .oeuvre img { mask: none; object-position: 50% 100%; }
+      .plan { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+  <script src="js/portes.js" defer></script>
+  <script src="js/weight.js" defer></script>
+  <script id="relief" type="x-shader/x-fragment">
+  const float P = 5.;
+  int salle(vec3 p) { return int(clamp(floor(p.z / P), 0., 6.)); }
+  vec3 mur(int i) { return hexa(i == 0 ? 0xdbe8e3 : i == 1 ? 0x2a7d72 : i == 2 ? 0x5fa497 : i == 3 ? 0x93c4b9 : i == 4 ? 0xbfdcd4 : i == 5 ? 0xe2efea : 0xffffff); }
+  // Les objets de chaque salle, sur un socle à gauche et un autre à droite
+  vec2 objets(vec3 p) {
+    int i = salle(p);
+    vec2 r = vec2(9, 0);
+    if (i > 5) {
+      p.z -= 33.5;
+      float c = min(caps(vec3(abs(p.x), p.yz), vec3(.15, .05, 0), vec3(.07, .85, 0), .085), caps(p, vec3(0, .95, 0), vec3(0, 1.32, 0), .17));
+      c = min(c, caps(vec3(abs(p.x), p.yz), vec3(.22, 1.36, 0), vec3(.29, .85, 0), .055));
+      return U(vec2(c, 3), vec2(length(p - vec3(0, 1.72, 0)) - .135, 4));
+    }
+    if (i > 3) return r;
+    bool g = p.x < 0.;
+    vec3 q = vec3(abs(p.x) - (i == 0 ? 2.15 : 2.), p.y, p.z - float(i) * P - (i == 0 ? 2.5 : 3.5));
+    if (i == 3 && !g) return r;
+    r = vec2(boite(q - vec3(0, .5, 0), vec3(.42, .5, .42), .02), 5);
+    q.y -= 1.;
+    float t = V.w * .5;
+    if (i == 0 && g) {
+      q.y -= .55; q.xz *= rot(t * .4);
+      float l = length(q) - .5;
+      l = max(l, -(length(q - vec3(.25, .2, -.46)) - .16)); l = max(l, -(length(q - vec3(-.2, -.1, -.5)) - .12));
+      l = max(l, -(length(q - vec3(-.4, .25, .3)) - .15)); l = max(l, -(length(q - vec3(.35, -.1, .42)) - .14));
+      r = U(r, vec2(l, 6));
+    } else if (i == 0) {
+      q.y -= .45; q.xz *= rot(t);
+      r = U(U(r, vec2(max(boite(q, vec3(.34), .05), -(length(q) - .44)), 7)), vec2(length(q) - .2, 6));
+    } else if (i == 1 && g) {
+      q.xz *= rot(t + q.y * 5.); // double hélice
+      float y = max(abs(q.y - .7) - .65, 0.), b = q.y - .14 * clamp(round(q.y / .14), 1., 9.);
+      r = U(r, vec2(min(length(vec2(length(vec2(abs(q.x) - .26, q.z)), y)) - .05, length(vec3(max(abs(q.x) - .26, 0.), b, q.z)) - .022) * .55, 5));
+    } else if (i == 1) {
+      q.y -= .6; q.xy *= rot(t); q.yz *= rot(t * .7);
+      r = U(r, vec2(min(length(vec2(length(q.xy) - .42, q.z)) - .07, length(q) - .2), 5));
+    } else if (i == 2 && g) {
+      q.y -= .6;
+      r = U(r, vec2(length(q) - .3, 3));
+      q.yz *= rot(1.1 + .2 * sin(t));
+      r = U(r, vec2(length(vec2(length(q.xy) - .46, q.z)) - .045, 8));
+    } else if (i == 2) {
+      r = U(U(r, vec2(min(cyl(q - vec3(0, .38, 0), .26, .38, .08), cyl(q - vec3(0, .8, 0), .13, .1, .02)), 5)), vec2(cyl(q - vec3(0, .95, 0), .18, .09, .02), 9));
+    } else {
+      q.xz *= rot(t);
+      float k = length(q.xz);
+      r = U(r, vec2(min(max(abs(q.y - .62 - .5 * k * k) * .7 - .015, k - .62), caps(q, vec3(0), vec3(0, 1, 0), .025)), 7));
+    }
+    return r;
+  }
+  float ombrable(vec3 p) { return objets(p).x; }
+  vec2 carte(vec3 p) {
+    float zz = clamp(round(p.z / P), 1., 6.) * P;
+    float porte = (p.y > 2.3 ? length(vec2(p.x, p.y - 2.3)) : abs(p.x)) - 1.35;
+    float m = max(abs(p.z - zz) - .28, -porte);
+    m = min(m, min((p.z < 4.9 ? 14. : 3.4) - abs(p.x), 38. - p.z) * .9);
+    return U(U(vec2(p.y, 0), vec2(m, 1)), objets(p));
+  }
+  vec4 teinte(float m, vec3 p) {
+    int i = salle(p);
+    vec3 c = mur(i);
+    float clair = -.06 * float(i);
+    if (m < .5) return vec4(c * .6 + vec3(.012, .03, .028), clair);
+    if (m < 1.5) {
+      float a = (p.y > 2.3 ? length(vec2(p.x, p.y - 2.3)) : abs(p.x)) - 1.35; // liseré de lumière autour des portes
+      return abs(a - .12) < .035 && i < 4 ? vec4(hexa(0xd5ebe3), -1.2) : vec4(c, clair);
+    }
+    if (m < 3.5) return vec4(hexa(0x0e1a1c), .5);
+    if (m < 4.5) return vec4(hexa(0x0e1a1c), .2);
+    if (m < 5.5) return vec4(hexa(0xf3f7f4), .2);
+    if (m < 6.5) return vec4(hexa(0xf3f7f4), -.3);
+    if (m < 7.5) return vec4(hexa(0x2a7d72), -.3);
+    return m < 8.5 ? vec4(hexa(0xf3f7f4), -1.) : vec4(hexa(0x0e1a1c), .3);
+  }
+  vec3 lampe(vec3 p) { return p.z < 4.9 ? vec3(-3.5, 5.5, -1.5) : vec3(-1.2, 4.4, floor(p.z / P) * P + 1.6); }
+  vec4 image(vec2 u) {
+    // La caméra part du hall, puis passe toutes les portes
+    float a = V.z, e = smoothstep(0., .14, a), f = R.x / R.y, m;
+    vec3 o = vec3(mix(-.8, 0., e) + V.x * .7, 1.75 - V.y * .35, -5.4 + a * 33.5);
+    bool haut = f < 1.;
+    u += mix(haut ? vec2(0, .15) : vec2(-.17 * f, .03), vec2(0, .05), e);
+    vec3 d = normalize(vec3(u, mix(haut ? 1.16 : 1.45, haut ? .95 : .9, e)));
+    d.xz *= rot(-V.x * .12);
+    vec3 c = vec3(0), p;
+    float part = 1., z = 0.;
+    for (int r = 0; r < 2; r++) { // le regard, puis son reflet dans le sol poli
+      float t = .02;
+      for (int i = 0; i < 120 - 20 * r && t < 50.; i++) {
+        vec2 h = carte(o + d * t);
+        m = h.y;
+        if (h.x < .0008 * (1. + t)) break;
+        t += h.x;
+      }
+      p = o + d * t;
+      if (r == 0) z = p.z;
+      float k = r == 0 && m < .5 ? .1 + .5 * pow(1. - abs(d.y), 3.) : 0.;
+      c += eclaire(p, d, m, lampe(p)) * part * (1. - k);
+      if (k == 0.) break;
+      part = k;
+      d.y = -d.y;
+      o = p + vec3(0, .02, 0);
+    }
+    // Au loin, la lumière de 2046
+    return vec4(mix(c, vec3(1), smoothstep(16., 54., z) * .35 + smoothstep(.93, 1., a) * .6), 1);
+  }
+  </script>
+  <script src="js/relief.js" defer></script>
+</head>
+<body>
+  <a class="evite" href="#contenu">Aller au contenu</a>
+  <nav class="nav" aria-label="Salles du musée">
+    <a class="logo" id="neuf" href="index.html" title="Nouvelle visite">Musée 2046</a>
+    <button id="menu" type="button" popovertarget="salles">Salles 1/7</button>
+    <ul id="salles" popover>
+      <li><a href="index.html" aria-current="page">Hall</a></li>
+      <li><a href="salle-1.html">Les preuves</a></li>
+      <li><a href="salle-2.html">L’élan collectif</a></li>
+      <li><a href="salle-3.html">Concours Lépine</a></li>
+      <li><a href="salle-4.html">Hasards heureux</a></li>
+      <li><a href="salle-5.html">Les collectifs</a></li>
+      <li><a href="salle-finale.html">2046</a></li>
+    </ul>
+  </nav>
+  <main id="contenu" tabindex="-1">
+    <div class="marche">
+    <div class="scene">
+      <h1>Je reviens de 2046</h1>
+      <p class="intro">J’y suis resté le temps d’une nuit. J’ai ouvert ce musée pour vous raconter ce que des savants, des bricoleurs et des voisins têtus y ont réussi.</p>
+      <div class="oeuvre">
+        <img src="img/enfilade.webp" width="2000" height="1125" alt="Une enfilade de salles vue depuis le hall. Après une entrée claire, les murs passent du vert sarcelle au blanc. Une personne se tient au fond, devant la lumière.">
+      </div>
+      <p id="cartel" aria-hidden="true"></p>
+    </div>
+    </div>
+    <div class="recit">
+      <h2>Mes souvenirs s’effacent.<br>Le musée aussi.</h2>
+      <div>
+        <p>Le passé tient bon, mais plus j’avance vers 2046, moins je vois les détails. Les salles sont donc de plus en plus nues.</p>
+        <p>Les pages suivent le même chemin. Chacune pèse au moins un tiers de moins que la précédente. La dernière arrive exactement à notre seuil : 3,6 Ko. La barre en bas de l’écran le vérifie pendant votre visite.</p>
+        <p>On avance sans revenir en arrière. Pour tout revoir, choisissez « Nouvelle visite ».</p>
+      </div>
+    </div>
+    <section aria-label="Plan du musée">
+      <ol class="plan">
+        <li class="carte" style="--n: 3">
+          <div><h3>Les preuves</h3> 2006 à 2016</div>
+          <img src="img/helice-v.webp" width="400" height="300" alt="Double hélice d’ADN">
+          <img src="img/philae-v.webp" width="400" height="300" alt="Robot Philae">
+          <img src="img/ondes-v.webp" width="400" height="300" alt="Onde en spirale">
+        </li>
+        <li class="carte" style="--n: 2">
+          <div><h3>L’élan collectif</h3> 2016 à 2026</div>
+          <img src="img/trou-noir-v.webp" width="400" height="300" alt="Image d’un trou noir">
+          <img src="img/flacons-v.webp" width="400" height="300" alt="Flacons de vaccin">
+        </li>
+        <li class="carte" style="--n: 1">
+          <div><h3>Le concours Lépine</h3> 2026 à 2031</div>
+          <img src="img/parapluie-v.webp" width="380" height="285" alt="Parapluie ouvert à l’envers">
+        </li>
+        <li class="carte" style="--n: 1">
+          <div><h3>Les hasards heureux</h3> 2031 à 2036</div>
+          <img src="img/tasse.webp" width="380" height="285" alt="Tasse où poussent des champignons">
+        </li>
+        <li class="carte" style="--n: 1">
+          <div><h3>Les collectifs</h3> 2036 à 2041</div>
+          <svg viewBox="0 0 300 140" role="img" aria-label="Quatre arbres dessinés au trait" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+            <defs><path id="a" d="M0 0v-50M0-22l11-11M0-32l-10-10M0-94c16 0 26 13 24 27s-11 21-24 21-22-7-24-21 8-27 24-27z"/></defs>
+            <use href="#a" x="70" y="120"/><use href="#a" transform="translate(125 120)scale(.75)"/><use href="#a" x="180" y="120"/><use href="#a" transform="translate(240 120)scale(.6)"/><path d="M35 120h165M215 120h45"/>
+          </svg>
+        </li>
+        <li class="carte" style="--n: 1">
+          <div><h3>2046</h3> Dernière salle</div>
+        </li>
+      </ol>
+    </section>
+    <section class="bilan" id="bilan" aria-label="Bilan de la visite"></section>
+    <p class="adieu">Commençons par ce dont je suis sûr.</p>
+    <a class="porte" href="salle-1.html">
+      <span>Salle suivante, 2006 à 2016 <b>Les preuves</b></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+    </a>
+  </main>
+  <aside class="barre" aria-label="Poids de la visite">
+    <p id="poids" role="status"><noscript>Sans JavaScript, le poids n’est pas mesuré. Seuil : 3,6 Ko</noscript></p>
+    <button type="button" onclick="neuf.click()">Nouvelle visite</button>
+  </aside>
+</body>
+</html>
