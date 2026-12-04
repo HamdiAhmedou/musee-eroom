@@ -6,13 +6,14 @@ import { execFileSync } from 'node:child_process';
 const base = (process.argv[2] || 'http://localhost:8046').replace(/\/*$/, '/');
 const curl = (url, ...options) => {
   try {
-    return execFileSync('curl', ['-sSfL', '-H', 'Accept-Encoding: gzip', ...options, url], { encoding: 'utf8', maxBuffer: 1e8 });
+    return execFileSync('curl', ['-sSfL', ...options, url], { encoding: 'utf8', maxBuffer: 1e8 });
   } catch (e) {
     console.error(`✗ Téléchargement impossible : ${url}\n${e.stderr || e.message}`);
     process.exit(1);
   }
 };
-const recus = url => +curl(url, '-o', process.platform === 'win32' ? 'NUL' : '/dev/null', '-w', '%{size_download}');
+// Mêmes compressions acceptées que Chrome : Vercel et Netlify peuvent envoyer du Brotli, plus léger que gzip
+const recus = url => +curl(url, '-H', 'Accept-Encoding: gzip, deflate, br, zstd', '-o', process.platform === 'win32' ? 'NUL' : '/dev/null', '-w', '%{size_download}');
 
 let url = new URL('index.html', base).href, avant = 0, total = 0, ecart = 0;
 const bilan = [];
@@ -29,10 +30,10 @@ while (url) {
   const annonce = +html.match(/data-poids="(\d+)/)[1];
   total += page;
   ecart = Math.max(ecart, Math.abs(page - annonce));
-  bilan.push({ page: url.slice(base.length), 'octets reçus (curl)': page, 'octets annoncés par le site': annonce, 'part de la précédente': avant ? (page / avant * 100).toFixed(1) + ' %' : 'référence' });
+  bilan.push({ page: url.slice(base.length), 'octets reçus (curl)': page, 'poids publié (gzip)': annonce, 'part de la précédente': avant ? (page / avant * 100).toFixed(1) + ' %' : 'référence' });
   avant = page;
   const porte = html.match(/<a class="porte" href="([^"]+)"/);
   url = porte && new URL(porte[1], url).href;
 }
 console.table(bilan);
-console.log(`Session : ${total} octets. Plus grand écart entre reçu et annoncé : ${ecart} octets.`);
+console.log(`Session : ${total} octets. Plus grand écart entre reçu et publié : ${ecart} octets.`);

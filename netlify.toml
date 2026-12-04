@@ -1,0 +1,15 @@
+# Site statique : rien à construire, et Netlify ne doit pas modifier les pages (leur poids changerait)
+[build]
+  publish = "."
+
+[build.processing]
+  skip_processing = true
+
+[build.processing.html]
+  pretty_urls = false
+
+# Dix minutes de cache, comme GitHub Pages : une salle revue n'est pas retéléchargée
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=600"

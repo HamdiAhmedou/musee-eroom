@@ -34,7 +34,7 @@ npm run mesure         # contre-mesure : télécharge tout avec curl et compte l
 npm run verify         # contrôle les poids, échoue si une règle est enfreinte
 ```
 
-En production, n'importe quel hébergement statique **qui active gzip ou Brotli** convient (GitHub Pages, Netlify, etc.). Il suffit de publier les fichiers `.html`, `css/`, `js/` et `img/`.
+En production, n'importe quel hébergement statique **qui active gzip ou Brotli** convient (GitHub Pages, Netlify, etc.). Il suffit de publier les fichiers `.html`, `css/`, `js/` et `img/`. `vercel.json` et `netlify.toml` règlent ces deux hébergeurs : rien à construire, dix minutes de cache. Avec Brotli, les poids affichés en ligne peuvent être un peu plus bas que dans le tableau ci-dessous.
 
 ## Poids mesurés
 
@@ -120,6 +120,8 @@ scripts/images.py    dessine les images en 3D (numpy et Pillow)
 scripts/verify.mjs   contrôle des poids
 scripts/mesure.mjs   contre-mesure avec curl
 scripts/serve.mjs    serveur local
+vercel.json          réglages Vercel
+netlify.toml         réglages Netlify
 ```
 
 Toutes les images sont originales, générées par `scripts/images.py`.
